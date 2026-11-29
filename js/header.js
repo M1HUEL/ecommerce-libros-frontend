@@ -17,8 +17,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  const ingresar = menu.querySelector(".menu-ingresar");
-  const cerrarSesion = menu.querySelector(".menu-cerrar");
+  const acciones = document.querySelector(".acciones-encabezado");
+  const ingresar = acciones?.querySelector(".accion-ingresar");
+  const cerrarSesion = acciones?.querySelector(".accion-cerrar");
 
   if (ingresar && cerrarSesion) {
     const autenticado = AuthService.isAuthenticated();
@@ -26,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ingresar.hidden = autenticado;
     cerrarSesion.hidden = !autenticado;
 
-    cerrarSesion.querySelector("button").addEventListener("click", () => {
+    cerrarSesion.addEventListener("click", () => {
       AuthService.logout();
       window.location.href =
         document.querySelector(".logo")?.getAttribute("href") || "index.html";
