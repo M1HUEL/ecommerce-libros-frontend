@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   asignarTexto("numero-orden", `Orden #${orden.numero}`);
   asignarFecha(orden.fecha);
+  asignarEstado(orden.estado);
 
   const filas = (Array.isArray(orden.items) ? orden.items : []).map(
     crearArticulo
@@ -79,6 +80,38 @@ function asignarFecha(iso) {
     )
   );
   elemento.firstElementChild.dateTime = iso;
+}
+
+/** Muestra el estado real devuelto por la API. */
+function asignarEstado(estado) {
+  const elemento = document.getElementById("estado-orden");
+
+  if (!elemento || !estado) {
+    return;
+  }
+
+  const nombre = String(estado).toLowerCase();
+  elemento.className = "estado-orden";
+
+  if (nombre.includes("cancelad")) {
+    elemento.classList.add("estado-orden-cancelado");
+  } else if (
+    nombre.includes("entregad") ||
+    nombre.includes("pagad")
+  ) {
+    elemento.classList.add("estado-orden-entregado");
+  } else if (nombre.includes("enviad")) {
+    elemento.classList.add("estado-orden-enviado");
+  } else if (nombre.includes("procesand")) {
+    elemento.classList.add("estado-orden-procesando");
+  } else {
+    elemento.classList.add("estado-orden-pendiente");
+  }
+
+  elemento.textContent = estado
+    .toLowerCase()
+    .replaceAll("_", " ")
+    .replace(/^\w/, (letra) => letra.toUpperCase());
 }
 
 /** Formatea la fecha como dd/mm/aaaa hh:mm. */
