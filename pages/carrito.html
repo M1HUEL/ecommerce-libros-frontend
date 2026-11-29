@@ -42,7 +42,7 @@
     <div class="encabezado-pagina">
       <h1>Tu carrito</h1>
       <p>Revisa los libros seleccionados antes de continuar.</p>
-      <p class="numero-articulos">1 producto en tu carrito</p>
+      <p class="numero-articulos" id="numero-articulos">Tu carrito está vacío</p>
     </div>
 
     <div class="mensaje-exito" role="status" hidden></div>
@@ -55,33 +55,7 @@
     </section>
 
     <div class="carrito" id="carrito-contenido">
-      <ul class="carrito-lista" id="lista-carrito">
-        <li class="item-carrito" data-formato-id="1">
-          <div class="portada">
-            <img src="../assets/portadas/dune.png" alt="Portada de Dune" />
-          </div>
-
-          <div class="detalle-item">
-            <h3>Dune</h3>
-            <p class="etiqueta-formato">Pasta dura</p>
-            <p class="precio-unitario"><strong>$350.00 MXN</strong> <span>por ejemplar</span></p>
-
-            <form class="cantidad" action="#" method="post">
-              <label for="cantidad-1">Cantidad</label>
-              <input id="cantidad-1" class="campo cantidad-input" type="number" name="cantidad" value="2" min="1" step="1" required />
-              <button class="boton boton-claro" type="submit">Actualizar</button>
-            </form>
-
-            <p class="subtotal-item">Subtotal: <strong>$700.00 MXN</strong></p>
-          </div>
-
-          <form class="accion-eliminar" action="#" method="post">
-            <button class="boton boton-claro boton-eliminar" type="submit" aria-label="Eliminar Dune, pasta dura, del carrito">
-              Eliminar
-            </button>
-          </form>
-        </li>
-      </ul>
+      <ul class="carrito-lista" id="lista-carrito"></ul>
 
       <aside class="resumen" aria-labelledby="titulo-resumen">
         <h2 id="titulo-resumen">Resumen de compra</h2>
@@ -95,7 +69,7 @@
           <span id="total-carrito">$700.00 MXN</span>
         </div>
         <p class="resumen-nota">El importe final se confirmará al finalizar la compra.</p>
-        <a class="boton boton-primario" href="checkout.html">Continuar al checkout</a>
+        <a class="boton boton-primario" id="boton-checkout" href="checkout.html">Continuar al checkout</a>
         <a class="boton boton-claro" href="catalogo.html">Seguir comprando</a>
       </aside>
     </div>

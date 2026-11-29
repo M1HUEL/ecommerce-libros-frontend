@@ -1741,6 +1741,11 @@ main.contenedor:has(.detalle) {
   text-align: center;
 }
 
+/* Necesario porque esta regla tiene más especificidad que .boton[hidden]. */
+.carrito-publico .resumen .boton[hidden] {
+  display: none;
+}
+
 /* Identificar visualmente las acciones no disponibles. */
 .carrito-publico .boton:disabled {
   opacity: 0.55;
