@@ -29,12 +29,14 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     asignarTexto("numero-orden", "Orden #—");
     asignarTexto("fecha-orden", "Sin fecha");
+    configurarEnlaceDetalle(null);
     return;
   }
 
   asignarTexto("numero-orden", `Orden #${orden.numero}`);
   asignarFecha(orden.fecha);
   asignarEstado(orden.estado);
+  configurarEnlaceDetalle(orden.ordenId ?? orden.id);
 
   const filas = (Array.isArray(orden.items) ? orden.items : []).map(
     crearArticulo
@@ -55,6 +57,20 @@ function leerUltimaOrden() {
     console.error("No se pudo leer el historial local:", error);
     return null;
   }
+}
+
+/** Enlaza al detalle real de la orden cuando se conoce su id. */
+function configurarEnlaceDetalle(ordenId) {
+  const enlace = document.getElementById("enlace-detalle-orden");
+
+  if (!enlace) {
+    return;
+  }
+
+  enlace.hidden = ordenId == null;
+  enlace.href = `detalle-orden-cliente.html?ordenId=${encodeURIComponent(
+    ordenId
+  )}`;
 }
 
 /** Muestra la fecha de la orden en formato local legible. */

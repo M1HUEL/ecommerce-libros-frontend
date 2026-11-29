@@ -100,7 +100,8 @@ async function confirmarOrden(evento) {
 function guardarComprobante(respuesta, items) {
   const { total } = CarritoService.calcularTotales();
   const orden = {
-    numero: respuesta?.ordenId,
+    ordenId: respuesta?.ordenId,
+    numero: respuesta?.numeroOrden ?? respuesta?.numero ?? respuesta?.ordenId,
     fecha: respuesta?.fecha,
     estado: respuesta?.estado ?? "PENDIENTE",
     items,
