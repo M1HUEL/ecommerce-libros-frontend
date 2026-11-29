@@ -6,8 +6,11 @@ const BASE_URL = "http://localhost:8080/api";
 /** Tiempo máximo de espera antes de mostrar un error de conexión. */
 const TIEMPO_ESPERA_MS = 10000;
 
-/** Único mensaje que se muestra al cliente cuando falla una petición. */
+/** Mensaje cuando la API no entrega una causa clara del fallo. */
 const MENSAJE_GENERAL = "Ocurrió un error inesperado.";
+
+/** Errores esperados de la API: su mensaje es seguro y útil para el cliente. */
+const ESTADOS_CON_MENSAJE = new Set([400, 401, 409]);
 
 /**
  * ============================================================
@@ -116,8 +119,9 @@ class AuthService {
   }
 
   /**
-   * Revisa la respuesta de la API. El detalle queda en consola y
-   * la vista recibe únicamente el mensaje general.
+   * Revisa la respuesta de la API. Muestra el mensaje del backend en los
+   * errores esperados (validación, credenciales, conflictos) y deja el
+   * detalle en consola para los fallos inesperados.
    *
    * @param {Response} respuesta Respuesta del fetch.
    * @param {string} mensajePorDefecto Contexto para el registro en consola.
@@ -133,14 +137,21 @@ class AuthService {
     }
 
     if (!respuesta.ok) {
+      const mensajeApi =
+        typeof datos?.mensaje === "string" ? datos.mensaje.trim() : "";
+
       if (respuesta.status === 401) {
         this.logout();
+      }
+
+      if (ESTADOS_CON_MENSAJE.has(respuesta.status) && mensajeApi) {
+        throw new Error(mensajeApi);
       }
 
       console.error(
         mensajePorDefecto,
         respuesta.status,
-        datos?.mensaje || datos?.error || ""
+        mensajeApi || datos?.error || ""
       );
 
       throw new Error(MENSAJE_GENERAL);
