@@ -13,7 +13,10 @@
       <a class="logo" href="../index.html">
         <img src="../assets/logo.png" alt="Librería Raudskinna" />
       </a>
-      <nav aria-label="Principal">
+      <button class="menu-hamburguesa" type="button" aria-label="Abrir menú" aria-controls="menu-principal" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="menu-principal" aria-label="Principal">
         <ul class="menu">
           <li><a href="../index.html">Inicio</a></li>
           <li><a href="catalogo.html" aria-current="page">Catálogo</a></li>
@@ -89,5 +92,6 @@
   </footer>
 
   <script type="module" src="../js/pages/detalle-libro.js"></script>
+  <script type="module" src="../js/header.js"></script>
 </body>
 </html>
