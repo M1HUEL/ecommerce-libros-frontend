@@ -3,6 +3,9 @@
  */
 const BASE_URL = "http://localhost:8080/api";
 
+/** Tiempo máximo de espera antes de mostrar un error de conexión. */
+const TIEMPO_ESPERA_MS = 10000;
+
 /**
  * ============================================================
  *  AuthService — Inicio de sesión, registro y sesión
@@ -24,16 +27,15 @@ class AuthService {
    * @returns {Promise<Object>} Datos mínimos de la sesión.
    */
   static async login(correo, contrasena) {
-    const respuesta = await fetch(`${BASE_URL}/auth/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    const datos = await this.peticion(
+      "/auth/login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ correo, contrasena }),
       },
-      body: JSON.stringify({ correo, contrasena }),
-    });
-
-    const datos = await this.handleResponse(
-      respuesta,
       "No se pudo iniciar sesión."
     );
 
@@ -63,18 +65,57 @@ class AuthService {
    * @returns {Promise<Object>} Usuario creado.
    */
   static async registrar(registro) {
-    const respuesta = await fetch(`${BASE_URL}/auth/registro`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    return this.peticion(
+      "/auth/registro",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(registro),
       },
-      body: JSON.stringify(registro),
-    });
-
-    return this.handleResponse(
-      respuesta,
       "No se pudo crear la cuenta."
     );
+  }
+
+  /**
+   * Ejecuta una petición y traduce los fallos de red a mensajes claros.
+   *
+   * @param {string} ruta Ruta relativa dentro de /api.
+   * @param {Object} opciones Opciones del fetch.
+   * @param {string} mensajePorDefecto Mensaje si la API no envía uno.
+   * @returns {Promise<any>} Datos de la respuesta.
+   */
+  static async peticion(ruta, opciones, mensajePorDefecto) {
+    const controlador = new AbortController();
+    const temporizador = setTimeout(
+      () => controlador.abort(),
+      TIEMPO_ESPERA_MS
+    );
+
+    let respuesta;
+
+    try {
+      respuesta = await fetch(`${BASE_URL}${ruta}`, {
+        ...opciones,
+        signal: controlador.signal,
+      });
+    } catch (error) {
+      if (error.name === "AbortError") {
+        throw new Error(
+          "La conexión tardó demasiado. Revisa que el backend esté encendido e inténtalo de nuevo."
+        );
+      }
+
+      throw new Error(
+        "No se pudo conectar con el backend en http://localhost:8080. " +
+          "Verifica que esté encendido y que el frontend se abra con Live Server."
+      );
+    } finally {
+      clearTimeout(temporizador);
+    }
+
+    return this.handleResponse(respuesta, mensajePorDefecto);
   }
 
   /**
@@ -94,14 +135,24 @@ class AuthService {
     }
 
     if (!respuesta.ok) {
+      const mensajeApi = datos?.mensaje || datos?.error;
+
       if (respuesta.status === 401) {
         this.logout();
-        throw new Error("Correo o contraseña incorrectos.");
+        throw new Error(mensajeApi || "Correo o contraseña incorrectos.");
       }
 
-      throw new Error(
-        datos?.mensaje || datos?.error || mensajePorDefecto
-      );
+      if (respuesta.status === 409) {
+        throw new Error(mensajeApi || "El correo ya está registrado.");
+      }
+
+      if (respuesta.status === 500) {
+        throw new Error(
+          mensajeApi || "El servidor tuvo un problema. Inténtalo más tarde."
+        );
+      }
+
+      throw new Error(mensajeApi || mensajePorDefecto);
     }
 
     return datos;
