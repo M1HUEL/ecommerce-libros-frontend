@@ -308,7 +308,13 @@ h3 {
   padding: 15px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.libro:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px
+    color-mix(in srgb, var(--color-primario) 12%, transparent);
 }
 .portada {
   aspect-ratio: 172 / 220;
@@ -323,18 +329,40 @@ h3 {
   color: var(--color-secundario);
 }
 .libro h3 {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  margin: 0 0 4px;
+  min-height: 2.5em;
 }
-.autor {
+.libro .autor {
   font-size: 0.8125rem;
   color: var(--color-secundario);
+  margin: 0 0 10px;
 }
-.precio {
+.etiqueta-categoria {
+  align-self: flex-start;
+  margin: 0 0 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-acento) 18%, white);
+  color: var(--color-primario);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.informacion-comercial {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-borde);
+}
+.libro .precio {
   font-weight: 700;
-  margin: 6px 0 8px;
+  margin: 0 0 10px;
 }
 .libro .boton {
-  align-self: flex-start;
+  align-self: stretch;
+  width: 100%;
+  text-align: center;
 }
 .etiqueta-agotado {
   align-self: flex-start;

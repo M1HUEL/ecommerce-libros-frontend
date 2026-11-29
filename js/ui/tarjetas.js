@@ -41,12 +41,14 @@ export function crearTarjetaLibro(entrada, opciones) {
   autor.textContent = (libro.autores ?? []).join(", ");
 
   const categoria = document.createElement("p");
+  categoria.className = "etiqueta-categoria";
   categoria.textContent = libro.categoria ?? "";
 
   const informacion = document.createElement("div");
   informacion.className = "informacion-comercial";
 
   const precio = document.createElement("p");
+  precio.className = "precio";
   if (entrada.precioDesde != null) {
     precio.append("Desde ");
     const fuerte = document.createElement("strong");
