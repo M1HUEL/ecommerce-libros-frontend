@@ -37,7 +37,7 @@
 
       <p class="formulario-error" id="mensaje-error" role="alert" hidden></p>
 
-      <form class="formulario" id="form-login" action="#" method="post">
+      <form class="formulario" id="form-login" action="#" method="post" novalidate>
         <label for="correo">Correo electrónico</label>
         <input
           class="campo campo-formulario"
@@ -46,8 +46,10 @@
           type="email"
           placeholder="correo@ejemplo.com"
           autocomplete="email"
+          aria-describedby="correo-error"
           required
         />
+        <p class="error-campo" id="correo-error" role="alert" hidden></p>
 
         <label for="contrasena">Contraseña</label>
         <input
@@ -57,8 +59,10 @@
           type="password"
           placeholder="Tu contraseña"
           autocomplete="current-password"
+          aria-describedby="contrasena-error"
           required
         />
+        <p class="error-campo" id="contrasena-error" role="alert" hidden></p>
 
         <button class="boton boton-primario" type="submit">Iniciar sesión</button>
       </form>

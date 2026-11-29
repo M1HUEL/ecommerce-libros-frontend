@@ -37,7 +37,7 @@
 
       <p class="formulario-error" id="mensaje-error" role="alert" hidden></p>
 
-      <form class="formulario" id="form-registro" action="#" method="post">
+      <form class="formulario" id="form-registro" action="#" method="post" novalidate>
         <label for="nombre">Nombre completo</label>
         <input
           class="campo campo-formulario"
@@ -46,8 +46,10 @@
           type="text"
           placeholder="Ej. Ana López"
           autocomplete="name"
+          aria-describedby="nombre-error"
           required
         />
+        <p class="error-campo" id="nombre-error" role="alert" hidden></p>
 
         <label for="correo">Correo electrónico</label>
         <input
@@ -57,8 +59,10 @@
           type="email"
           placeholder="correo@ejemplo.com"
           autocomplete="email"
+          aria-describedby="correo-error"
           required
         />
+        <p class="error-campo" id="correo-error" role="alert" hidden></p>
 
         <label for="telefono">Teléfono de contacto</label>
         <input
@@ -72,8 +76,10 @@
           pattern="[0-9]{10}"
           minlength="10"
           maxlength="10"
+          aria-describedby="telefono-error"
           required
         />
+        <p class="error-campo" id="telefono-error" role="alert" hidden></p>
 
         <label for="contrasena">Contraseña</label>
         <input
@@ -84,8 +90,23 @@
           placeholder="Mínimo 8 caracteres"
           minlength="8"
           autocomplete="new-password"
+          aria-describedby="contrasena-error"
           required
         />
+        <p class="error-campo" id="contrasena-error" role="alert" hidden></p>
+
+        <label for="confirmar-contrasena">Confirmar contraseña</label>
+        <input
+          class="campo campo-formulario"
+          id="confirmar-contrasena"
+          name="confirmar-contrasena"
+          type="password"
+          placeholder="Repite tu contraseña"
+          autocomplete="new-password"
+          aria-describedby="confirmar-contrasena-error"
+          required
+        />
+        <p class="error-campo" id="confirmar-contrasena-error" role="alert" hidden></p>
 
         <button class="boton boton-primario" type="submit">Registrarme</button>
         <p class="formulario-enlace">

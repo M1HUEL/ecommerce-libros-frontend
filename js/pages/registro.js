@@ -1,4 +1,14 @@
 import AuthService from "../services/AuthService.js";
+import {
+  validarNombre,
+  validarCorreo,
+  validarTelefono,
+  validarContrasena,
+  validarConfirmacion,
+  validarCampos,
+  mostrarErrorCampo,
+  limpiarErrorAlEscribir,
+} from "../validacion.js";
 
 /**
  * ============================================================
@@ -9,6 +19,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const formulario = document.getElementById("form-registro");
   const mensaje = document.getElementById("mensaje-error");
   const boton = formulario.querySelector('button[type="submit"]');
+  const inputNombre = document.getElementById("nombre");
+  const inputCorreo = document.getElementById("correo");
+  const inputTelefono = document.getElementById("telefono");
+  const inputContrasena = document.getElementById("contrasena");
+  const inputConfirmacion = document.getElementById("confirmar-contrasena");
+
+  limpiarErrorAlEscribir(
+    inputNombre,
+    inputCorreo,
+    inputTelefono,
+    inputContrasena,
+    inputConfirmacion
+  );
+
+  // Si cambia la contraseña, se comprueba de nuevo la confirmación.
+  inputContrasena.addEventListener("input", () => {
+    if (inputConfirmacion.value) {
+      mostrarErrorCampo(
+        inputConfirmacion,
+        validarConfirmacion(inputContrasena.value, inputConfirmacion.value)
+      );
+    }
+  });
 
   function mostrarMensaje(texto, tipo = "error") {
     mensaje.textContent = texto;
@@ -26,12 +59,42 @@ document.addEventListener("DOMContentLoaded", () => {
     evento.preventDefault();
     ocultarMensaje();
 
-    const datosFormulario = new FormData(formulario);
+    const formularioValido = validarCampos([
+      {
+        input: inputNombre,
+        validador: () => validarNombre(inputNombre.value),
+      },
+      {
+        input: inputCorreo,
+        validador: () => validarCorreo(inputCorreo.value),
+      },
+      {
+        input: inputTelefono,
+        validador: () => validarTelefono(inputTelefono.value),
+      },
+      {
+        input: inputContrasena,
+        validador: () => validarContrasena(inputContrasena.value),
+      },
+      {
+        input: inputConfirmacion,
+        validador: () =>
+          validarConfirmacion(
+            inputContrasena.value,
+            inputConfirmacion.value
+          ),
+      },
+    ]);
+
+    if (!formularioValido) {
+      return;
+    }
+
     const registro = {
-      nombre: String(datosFormulario.get("nombre") || "").trim(),
-      correo: String(datosFormulario.get("correo") || "").trim(),
-      telefono: String(datosFormulario.get("telefono") || "").trim(),
-      contrasena: String(datosFormulario.get("contrasena") || ""),
+      nombre: inputNombre.value.trim(),
+      correo: inputCorreo.value.trim(),
+      telefono: inputTelefono.value.trim(),
+      contrasena: inputContrasena.value,
     };
 
     boton.disabled = true;

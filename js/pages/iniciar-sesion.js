@@ -1,4 +1,10 @@
 import AuthService from "../services/AuthService.js";
+import {
+  validarCorreo,
+  validarContrasena,
+  validarCampos,
+  limpiarErrorAlEscribir,
+} from "../validacion.js";
 
 /**
  * ============================================================
@@ -9,6 +15,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const formulario = document.getElementById("form-login");
   const mensaje = document.getElementById("mensaje-error");
   const boton = formulario.querySelector('button[type="submit"]');
+  const inputCorreo = document.getElementById("correo");
+  const inputContrasena = document.getElementById("contrasena");
+
+  limpiarErrorAlEscribir(inputCorreo, inputContrasena);
 
   /**
    * Muestra un mensaje reutilizando el estilo ya presente en la vista.
@@ -64,8 +74,23 @@ document.addEventListener("DOMContentLoaded", () => {
     evento.preventDefault();
     ocultarMensaje();
 
-    const correo = document.getElementById("correo").value.trim();
-    const contrasena = document.getElementById("contrasena").value;
+    const formularioValido = validarCampos([
+      {
+        input: inputCorreo,
+        validador: () => validarCorreo(inputCorreo.value),
+      },
+      {
+        input: inputContrasena,
+        validador: () => validarContrasena(inputContrasena.value),
+      },
+    ]);
+
+    if (!formularioValido) {
+      return;
+    }
+
+    const correo = inputCorreo.value.trim();
+    const contrasena = inputContrasena.value;
 
     boton.disabled = true;
     boton.textContent = "Iniciando sesión...";
