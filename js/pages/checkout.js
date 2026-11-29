@@ -40,8 +40,10 @@ async function cargarDirecciones() {
       crearOpcion("", "Inicia sesión para ver tus direcciones")
     );
     select.disabled = true;
+    habilitarConfirmar(false);
 
     if (nota) {
+      nota.textContent = "Inicia sesión para ver tus direcciones guardadas.";
       nota.hidden = false;
     }
 
@@ -70,25 +72,47 @@ async function cargarDirecciones() {
     select.replaceChildren(
       crearOpcion("", "No se pudieron cargar las direcciones")
     );
+    select.disabled = true;
+    habilitarConfirmar(false);
     mostrarMensaje("error", error.message);
   }
 }
 
 /** Sustituye las opciones del select por las direcciones reales. */
 function poblarDirecciones(select, direcciones) {
-  const opciones = [
+  const sinDirecciones = direcciones.length === 0;
+
+  select.replaceChildren(
     crearOpcion(
       "",
-      direcciones.length
-        ? "Selecciona una dirección"
-        : "No tienes direcciones guardadas"
+      sinDirecciones
+        ? "No tienes direcciones guardadas"
+        : "Selecciona una dirección"
     ),
     ...direcciones.map((direccion) =>
       crearOpcion(direccion.id, resumirDireccion(direccion))
-    ),
-  ];
+    )
+  );
 
-  select.replaceChildren(...opciones);
+  select.disabled = sinDirecciones;
+  habilitarConfirmar(!sinDirecciones);
+
+  const nota = document.getElementById("nota-direcciones");
+
+  if (nota) {
+    nota.textContent =
+      "Registra una dirección de envío antes de confirmar la orden.";
+    nota.hidden = !sinDirecciones;
+  }
+}
+
+/** El botón de confirmar solo se habilita si hay una dirección elegible. */
+function habilitarConfirmar(habilitado) {
+  const confirmar = document.getElementById("boton-confirmar");
+
+  if (confirmar) {
+    confirmar.disabled = !habilitado;
+  }
 }
 
 /** Resume una dirección en una sola línea legible para el select. */
