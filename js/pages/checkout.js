@@ -23,7 +23,17 @@ document.addEventListener("DOMContentLoaded", () => {
   document
     .getElementById("form-direccion")
     ?.addEventListener("submit", guardarDireccion);
+
+  document
+    .getElementById("form-checkout")
+    ?.addEventListener("submit", confirmarOrden);
 });
+
+/** Simula la confirmación: evita el POST a "#" y abre la página de orden. */
+function confirmarOrden(evento) {
+  evento.preventDefault();
+  window.location.href = "orden-confirmada.html";
+}
 
 /** Carga las direcciones del cliente autenticado desde la API. */
 async function cargarDirecciones() {
