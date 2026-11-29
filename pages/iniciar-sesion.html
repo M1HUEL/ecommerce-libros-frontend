@@ -20,7 +20,10 @@
         <ul class="menu">
           <li><a href="../index.html">Inicio</a></li>
           <li><a href="catalogo.html">Catálogo</a></li>
-          <li><a href="iniciar-sesion.html" aria-current="page">Iniciar sesión</a></li>
+          <li class="menu-ingresar"><a href="iniciar-sesion.html" aria-current="page">Iniciar sesión</a></li>
+          <li class="menu-cerrar" hidden>
+            <button type="button">Cerrar sesión</button>
+          </li>
           <li><a href="mis-ordenes.html">Mis órdenes</a></li>
           <li><a href="carrito.html">Carrito</a></li>
         </ul>
@@ -52,16 +55,25 @@
         <p class="error-campo" id="correo-error" role="alert" hidden></p>
 
         <label for="contrasena">Contraseña</label>
-        <input
-          class="campo campo-formulario"
-          id="contrasena"
-          name="contrasena"
-          type="password"
-          placeholder="Tu contraseña"
-          autocomplete="current-password"
-          aria-describedby="contrasena-error"
-          required
-        />
+        <div class="campo-contrasena">
+          <input
+            class="campo campo-formulario"
+            id="contrasena"
+            name="contrasena"
+            type="password"
+            placeholder="Tu contraseña"
+            autocomplete="current-password"
+            aria-describedby="contrasena-error"
+            required
+          />
+          <button
+            class="boton-ver-contrasena"
+            type="button"
+            data-ver-contrasena="contrasena"
+            aria-label="Mostrar contraseña"
+            aria-pressed="false"
+          >Mostrar</button>
+        </div>
         <p class="error-campo" id="contrasena-error" role="alert" hidden></p>
 
         <button class="boton boton-primario" type="submit">Iniciar sesión</button>
@@ -87,5 +99,6 @@
 
   <script type="module" src="../js/pages/iniciar-sesion.js"></script>
   <script type="module" src="../js/header.js"></script>
+  <script type="module" src="../js/ver-contrasena.js"></script>
 </body>
 </html>
