@@ -1879,24 +1879,15 @@ main.contenedor:has(.detalle) {
   min-width: 0;
 }
 
-/* El formulario de checkout necesita más espacio que el resto de páginas. */
-.checkout-publico.contenedor {
-  max-width: 1600px;
-}
-
 .checkout-publico .checkout {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
   gap: 24px;
+  align-items: start;
 }
 
-.checkout-publico .panel {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
+.checkout-publico .panel,
 .checkout-publico .resumen {
-  flex: 0 0 260px;
   min-width: 0;
 }
 
@@ -1905,17 +1896,11 @@ main.contenedor:has(.detalle) {
   min-width: 0;
 }
 
-.checkout-publico .campo-formulario,
-.checkout-publico .formulario input,
-.checkout-publico .formulario select,
-.checkout-publico .formulario textarea {
-  display: block;
+.checkout-publico .campo-formulario {
   width: 100%;
-  min-width: 100%;
-  max-width: none;
+  min-width: 0;
+  max-width: 100%;
   box-sizing: border-box;
-  padding: 14px 16px;
-  font-size: 0.9375rem;
 }
 
 .checkout-entrega,
@@ -2091,13 +2076,7 @@ main.contenedor:has(.detalle) {
 @media (max-width: 1000px) {
 
   .checkout-publico .checkout {
-    flex-direction: column;
-  }
-
-  .checkout-publico .panel,
-  .checkout-publico .resumen {
-    flex: 1 1 auto;
-    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
   }
 
 }
