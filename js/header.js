@@ -1,4 +1,7 @@
 import AuthService from "./services/AuthService.js";
+import CarritoService, {
+  EVENTO_CARRITO_ACTUALIZADO,
+} from "./services/CarritoService.js";
 
 /**
  * ============================================================
@@ -33,6 +36,43 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelector(".logo")?.getAttribute("href") || "index.html";
     });
   }
+
+  /**
+   * Muestra cuántas unidades hay en el carrito. El número se actualiza
+   * cuando CarritoService guarda cambios, sin recargar la página.
+   */
+  const botonCarrito = acciones?.querySelector(".boton-carrito");
+
+  function actualizarContadorCarrito() {
+    if (!botonCarrito) {
+      return;
+    }
+
+    const unidades = CarritoService.contarUnidades();
+    let contador = botonCarrito.querySelector(".contador-carrito");
+
+    if (!contador) {
+      contador = document.createElement("span");
+      contador.className = "contador-carrito";
+      contador.setAttribute("aria-hidden", "true");
+      botonCarrito.append(contador);
+    }
+
+    contador.textContent = String(unidades);
+    contador.hidden = unidades === 0;
+    botonCarrito.setAttribute(
+      "aria-label",
+      unidades === 0
+        ? "Carrito"
+        : `Carrito, ${unidades} ${unidades === 1 ? "artículo" : "artículos"}`
+    );
+  }
+
+  actualizarContadorCarrito();
+  document.addEventListener(
+    EVENTO_CARRITO_ACTUALIZADO,
+    actualizarContadorCarrito
+  );
 
   /**
    * Abre o cierra el menú y mantiene sincronizados los atributos
