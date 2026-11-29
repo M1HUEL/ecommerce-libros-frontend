@@ -42,7 +42,7 @@
     <div class="encabezado-pagina">
       <h1>Historial de órdenes</h1>
       <p>Consulta el estado y resumen de tus compras.</p>
-      <p class="numero-ordenes" id="numero-ordenes">Cargando…</p>
+      <p class="numero-ordenes" id="numero-ordenes" hidden></p>
       <p class="nota cuenta-activa" id="cuenta-activa" hidden></p>
     </div>
 
@@ -69,11 +69,7 @@
             <th scope="col">Acciones</th>
           </tr>
         </thead>
-        <tbody id="lista-ordenes">
-          <tr id="cargando-ordenes">
-            <td colspan="6">Cargando tus órdenes…</td>
-          </tr>
-        </tbody>
+        <tbody id="lista-ordenes"></tbody>
       </table>
     </div>
 
@@ -93,7 +89,7 @@
     </div>
   </footer>
 
-  <script type="module" src="../js/pages/mis-ordenes.js?v=2"></script>
+  <script type="module" src="../js/pages/mis-ordenes.js?v=3"></script>
   <script type="module" src="../js/header.js"></script>
 </body>
 </html>

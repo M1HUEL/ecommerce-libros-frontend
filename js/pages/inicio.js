@@ -1,5 +1,6 @@
 import { consultarCatalogo } from "../services/CatalogoService.js";
 import { renderizarLibros } from "../ui/tarjetas.js";
+import { crearCargando } from "../ui/cargando.js";
 
 /**
  * ============================================================
@@ -18,6 +19,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
+  estado.hidden = false;
+  estado.replaceChildren(crearCargando("Cargando destacados…"));
+
   const opciones = {
     rutaDetalle: "pages/detalle-libro.html?id=",
     portadaFallback: "assets/portadas/raudskinna.png",
@@ -30,16 +34,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     estado.hidden = true;
 
     if (libros.length === 0) {
-      estado.textContent =
-        "Todavía no hay libros disponibles en el catálogo.";
-      estado.hidden = false;
+      mostrarMensaje(estado, "Todavía no hay libros disponibles en el catálogo.");
       return;
     }
 
     renderizarLibros(lista, libros, opciones);
   } catch (error) {
     console.error("No se pudieron cargar los destacados:", error);
-    estado.textContent = "No se pudieron cargar los destacados.";
-    estado.hidden = false;
+    mostrarMensaje(estado, "No se pudieron cargar los destacados.");
   }
 });
+
+/** Sustituye el spinner por un mensaje visible. */
+function mostrarMensaje(estado, mensaje) {
+  estado.hidden = false;
+  estado.replaceChildren(document.createTextNode(mensaje));
+}

@@ -1,5 +1,6 @@
 import AuthService from "../services/AuthService.js";
 import { formatearPrecio, nombreFormato } from "../services/CatalogoService.js";
+import { crearCargando } from "../ui/cargando.js";
 
 /**
  * ============================================================
@@ -34,6 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
     mostrarVacio("Inicia sesión para consultar tus órdenes.", true);
     return;
   }
+
+  mostrarCargando();
 
   AuthService.peticionAutenticada(
     "/ordenes",
@@ -283,6 +286,25 @@ function configurarVacio({ titulo, mensaje, login, reintentar }) {
   if (conteo) {
     conteo.hidden = true;
   }
+}
+
+/** Muestra el spinner dentro de la tabla mientras llega la API. */
+function mostrarCargando() {
+  const lista = document.getElementById("lista-ordenes");
+
+  if (!lista) {
+    return;
+  }
+
+  const fila = crearElemento("tr", "", null);
+  fila.id = "cargando-ordenes";
+
+  const celda = crearElemento("td");
+  celda.colSpan = 6;
+  celda.append(crearCargando("Cargando tus órdenes…"));
+
+  fila.append(celda);
+  lista.replaceChildren(fila);
 }
 
 /** Quita la fila provisional de carga antes de pintar la respuesta. */
