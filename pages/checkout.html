@@ -122,17 +122,11 @@
       <aside class="resumen">
         <h2>Resumen de la orden</h2>
 
-        <div class="resumen-fila">
-          <div class="checkout-articulo">
-            <span>Dune × 2</span>
-            <small>Pasta dura</small>
-          </div>
-          <span>$700.00 MXN</span>
-        </div>
+        <div class="checkout-articulos" id="resumen-articulos"></div>
 
         <div class="resumen-fila">
           <span>Subtotal</span>
-          <span>$700.00 MXN</span>
+          <span id="subtotal-checkout">$0.00 MXN</span>
         </div>
 
         <div class="resumen-fila">
@@ -142,10 +136,11 @@
 
         <div class="resumen-fila resumen-total">
           <span>Total</span>
-          <span>$700.00 MXN</span>
+          <span id="total-checkout">$0.00 MXN</span>
         </div>
 
-        <button class="boton boton-primario" type="submit" form="form-checkout">Confirmar orden</button>
+        <button class="boton boton-primario" id="boton-confirmar" type="submit" form="form-checkout">Confirmar orden</button>
+        <p class="nota" id="nota-carrito-vacio" hidden>Tu carrito está vacío. Agrega libros antes de continuar.</p>
         <p class="nota">Revisa tus datos antes de confirmar.</p>
         <a class="boton boton-claro" href="carrito.html">Regresar al carrito</a>
       </aside>

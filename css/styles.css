@@ -1897,6 +1897,18 @@ main.contenedor:has(.detalle) {
   opacity: 0.8;
 }
 
+/* Artículos del carrito dentro del resumen del checkout. */
+.checkout-articulos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Necesario porque .checkout-publico .resumen .boton tiene más especificidad. */
+.checkout-publico .resumen .boton[hidden] {
+  display: none;
+}
+
 .checkout-publico .resumen-fila,
 .confirmacion-publica .resumen-fila {
   gap: 12px;
