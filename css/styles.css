@@ -2152,6 +2152,12 @@ main.contenedor:has(.detalle) {
   padding-bottom: 3rem;
 }
 
+.historial-ordenes .cargando-ordenes {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+}
+
 .historial-ordenes .tabla-contenedor {
   width: 100%;
   max-width: 100%;

@@ -288,28 +288,28 @@ function configurarVacio({ titulo, mensaje, login, reintentar }) {
   }
 }
 
-/** Muestra el spinner dentro de la tabla mientras llega la API. */
+/** Muestra el spinner de carga mientras llega la API. */
 function mostrarCargando() {
-  const lista = document.getElementById("lista-ordenes");
+  const contenedor = document.getElementById("cargando-ordenes");
 
-  if (!lista) {
+  if (!contenedor) {
     return;
   }
 
-  const fila = crearElemento("tr", "", null);
-  fila.id = "cargando-ordenes";
-
-  const celda = crearElemento("td");
-  celda.colSpan = 6;
-  celda.append(crearCargando("Cargando tus órdenes…"));
-
-  fila.append(celda);
-  lista.replaceChildren(fila);
+  contenedor.hidden = false;
+  contenedor.replaceChildren(crearCargando("Cargando tus órdenes…"));
 }
 
-/** Quita la fila provisional de carga antes de pintar la respuesta. */
+/** Oculta el spinner antes de pintar la respuesta. */
 function quitarCargando() {
-  document.getElementById("cargando-ordenes")?.remove();
+  const contenedor = document.getElementById("cargando-ordenes");
+
+  if (!contenedor) {
+    return;
+  }
+
+  contenedor.hidden = true;
+  contenedor.replaceChildren();
 }
 
 /** Crea un elemento con clase y texto opcionales. */
