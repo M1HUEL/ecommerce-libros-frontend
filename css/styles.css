@@ -57,6 +57,14 @@ a {
   outline: 2px solid var(--color-acento);
   outline-offset: 2px;
 }
+/* Al hacer clic con el ratón no debe aparecer el borde del navegador. */
+button:focus {
+  outline: none;
+}
+button:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
 
 h1,
 h2,
