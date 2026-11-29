@@ -6,6 +6,9 @@ const BASE_URL = "http://localhost:8080/api";
 /** Tiempo máximo de espera antes de mostrar un error de conexión. */
 const TIEMPO_ESPERA_MS = 10000;
 
+/** Único mensaje que se muestra al cliente cuando falla una petición. */
+const MENSAJE_GENERAL = "Ocurrió un error inesperado.";
+
 /**
  * ============================================================
  *  AuthService — Inicio de sesión, registro y sesión
@@ -40,7 +43,8 @@ class AuthService {
     );
 
     if (!datos.accessToken) {
-      throw new Error("La API no devolvió un token válido.");
+      console.error("La API no devolvió un token válido.");
+      throw new Error(MENSAJE_GENERAL);
     }
 
     const usuario = {
@@ -79,7 +83,8 @@ class AuthService {
   }
 
   /**
-   * Ejecuta una petición y traduce los fallos de red a mensajes claros.
+   * Ejecuta una petición, registra el detalle en consola y muestra
+   * un mensaje breve al cliente cuando falla.
    *
    * @param {string} ruta Ruta relativa dentro de /api.
    * @param {Object} opciones Opciones del fetch.
@@ -101,16 +106,8 @@ class AuthService {
         signal: controlador.signal,
       });
     } catch (error) {
-      if (error.name === "AbortError") {
-        throw new Error(
-          "La conexión tardó demasiado. Revisa que el backend esté encendido e inténtalo de nuevo."
-        );
-      }
-
-      throw new Error(
-        "No se pudo conectar con el backend en http://localhost:8080. " +
-          "Verifica que esté encendido y que el frontend se abra con Live Server."
-      );
+      console.error("Fallo de conexión con la API:", error);
+      throw new Error(MENSAJE_GENERAL);
     } finally {
       clearTimeout(temporizador);
     }
@@ -119,10 +116,11 @@ class AuthService {
   }
 
   /**
-   * Revisa la respuesta de la API y extrae el mensaje de error.
+   * Revisa la respuesta de la API. El detalle queda en consola y
+   * la vista recibe únicamente el mensaje general.
    *
    * @param {Response} respuesta Respuesta del fetch.
-   * @param {string} mensajePorDefecto Mensaje si la API no envía uno.
+   * @param {string} mensajePorDefecto Contexto para el registro en consola.
    * @returns {Promise<any>} Datos de la respuesta.
    */
   static async handleResponse(respuesta, mensajePorDefecto) {
@@ -135,24 +133,17 @@ class AuthService {
     }
 
     if (!respuesta.ok) {
-      const mensajeApi = datos?.mensaje || datos?.error;
-
       if (respuesta.status === 401) {
         this.logout();
-        throw new Error(mensajeApi || "Correo o contraseña incorrectos.");
       }
 
-      if (respuesta.status === 409) {
-        throw new Error(mensajeApi || "El correo ya está registrado.");
-      }
+      console.error(
+        mensajePorDefecto,
+        respuesta.status,
+        datos?.mensaje || datos?.error || ""
+      );
 
-      if (respuesta.status === 500) {
-        throw new Error(
-          mensajeApi || "El servidor tuvo un problema. Inténtalo más tarde."
-        );
-      }
-
-      throw new Error(mensajeApi || mensajePorDefecto);
+      throw new Error(MENSAJE_GENERAL);
     }
 
     return datos;
