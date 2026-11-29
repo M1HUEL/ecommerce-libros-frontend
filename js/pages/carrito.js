@@ -113,10 +113,17 @@ function renderizar() {
 
   asignar(
     "numero-articulos",
-    items.length === 0
-      ? "Tu carrito está vacío"
-      : `${items.length} ${items.length === 1 ? "producto" : "productos"} · ${unidades} ${unidades === 1 ? "ejemplar" : "ejemplares"}`
+    `${items.length} ${items.length === 1 ? "producto" : "productos"} · ${unidades} ${unidades === 1 ? "ejemplar" : "ejemplares"}`
   );
+
+  // Con el carrito vacío el título de la página ya basta; no repetimos
+  // el mismo mensaje en el contador.
+  const conteo = document.getElementById("numero-articulos");
+
+  if (conteo) {
+    conteo.hidden = items.length === 0;
+  }
+
   asignar("subtotal-carrito", formatearPrecio(subtotal));
   asignar("total-carrito", formatearPrecio(total));
 
