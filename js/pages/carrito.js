@@ -26,7 +26,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const subtotal = document.getElementById("subtotal-carrito");
   const total = document.getElementById("total-carrito");
   const checkout = document.getElementById("boton-checkout");
+  const vaciar = document.getElementById("boton-vaciar");
   const mensajeError = document.querySelector(".mensaje-error");
+
+  vaciar?.addEventListener("click", () => {
+    const confirmado = window.confirm(
+      "¿Vaciar el carrito? Se eliminarán todos los artículos."
+    );
+
+    if (confirmado) {
+      CarritoService.vaciar();
+    }
+  });
 
   lista.addEventListener("submit", (evento) => {
     const formulario = evento.target;
@@ -141,6 +152,12 @@ function renderizar() {
 
   if (checkout) {
     checkout.hidden = items.length === 0;
+  }
+
+  const botonVaciar = document.getElementById("boton-vaciar");
+
+  if (botonVaciar) {
+    botonVaciar.hidden = items.length === 0;
   }
 }
 

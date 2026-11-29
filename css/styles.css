@@ -733,6 +733,13 @@ h3 {
   color: var(--color-error);
   border-color: var(--color-error);
 }
+.carrito-publico .boton-vaciar {
+  color: var(--color-error);
+}
+.carrito-publico .boton-vaciar:hover {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
 
 /* Separa el subtotal del total sin inventar cargos adicionales. */
 .resumen-divisor {
