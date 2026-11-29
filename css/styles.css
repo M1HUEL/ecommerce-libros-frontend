@@ -1881,7 +1881,7 @@ main.contenedor:has(.detalle) {
 
 .checkout-publico .checkout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
   gap: 24px;
   align-items: start;
 }
