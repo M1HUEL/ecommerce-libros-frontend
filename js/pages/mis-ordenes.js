@@ -6,8 +6,9 @@ import { formatearPrecio, nombreFormato } from "../services/CatalogoService.js";
  *  mis-ordenes.js — Historial real de compras del cliente
  * ============================================================
  *
- * Consulta GET /api/ordenes con JWT. Si no hay sesión, invita a
- * iniciar sesión en vez de mostrar órdenes de ejemplo.
+ * Consulta GET /api/ordenes con JWT. La tabla empieza vacía y
+ * solo se llena con la respuesta de la API: nunca se muestran
+ * órdenes de ejemplo mientras llega la carga.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -17,8 +18,20 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
+  document
+    .getElementById("reintentar-ordenes")
+    ?.addEventListener("click", () => window.location.reload());
+
+  const correo = AuthService.getUser()?.correo;
+  const cuenta = document.getElementById("cuenta-activa");
+
+  if (cuenta && correo) {
+    cuenta.textContent = `Consultando órdenes de ${correo}`;
+    cuenta.hidden = false;
+  }
+
   if (!AuthService.isAuthenticated()) {
-    mostrarVacio("Inicia sesión para consultar tus órdenes.");
+    mostrarVacio("Inicia sesión para consultar tus órdenes.", true);
     return;
   }
 
@@ -27,9 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     {},
     "No se pudo cargar el historial de órdenes."
   )
-    .then((ordenes) =>
-      renderizar(Array.isArray(ordenes) ? ordenes : [])
-    )
+    .then((ordenes) => renderizar(Array.isArray(ordenes) ? ordenes : []))
     .catch((error) => {
       console.error("No se pudo cargar el historial:", error);
       mostrarError(error.message);
@@ -39,12 +50,13 @@ document.addEventListener("DOMContentLoaded", () => {
 /** Pinta las filas reales y actualiza el estado vacío. */
 function renderizar(ordenes) {
   const lista = document.getElementById("lista-ordenes");
-
-  lista.replaceChildren(...ordenes.map(crearFila));
-
   const vacio = document.getElementById("historial-vacio");
   const contenido = document.getElementById("historial-contenido");
-  const conteo = document.querySelector(".numero-ordenes");
+  const conteo = document.getElementById("numero-ordenes");
+
+  quitarCargando();
+
+  lista.replaceChildren(...ordenes.map(crearFila));
 
   if (vacio) {
     vacio.hidden = ordenes.length > 0;
@@ -55,10 +67,22 @@ function renderizar(ordenes) {
   }
 
   if (conteo) {
+    conteo.hidden = false;
     conteo.textContent =
       ordenes.length === 0
         ? "Sin órdenes registradas"
-        : `${ordenes.length} ${ordenes.length === 1 ? "orden registrada" : "órdenes registradas"}`;
+        : `${ordenes.length} ${
+            ordenes.length === 1 ? "orden registrada" : "órdenes registradas"
+          }`;
+  }
+
+  if (ordenes.length === 0) {
+    configurarVacio({
+      titulo: "Todavía no tienes órdenes registradas",
+      mensaje: "No hay órdenes asociadas a esta cuenta.",
+      login: false,
+      reintentar: false,
+    });
   }
 }
 
@@ -112,7 +136,7 @@ function crearCeldaProductos(detalles) {
   celda.append(
     ...(productos.length
       ? productos
-      : [crearElemento("small", "", "Sin artículos")]
+      : [crearElemento("small", "", "Sin artículos")])
   );
 
   return celda;
@@ -155,7 +179,9 @@ function crearCeldaEstado(estado) {
 function crearCeldaDetalle(id) {
   const celda = crearElemento("td");
   const enlace = crearElemento("a", "enlace-detalle");
-  enlace.href = `detalle-orden-cliente.html?ordenId=${encodeURIComponent(id ?? "")}`;
+  enlace.href = `detalle-orden-cliente.html?ordenId=${encodeURIComponent(
+    id ?? ""
+  )}`;
   enlace.append(
     document.createTextNode("Ver detalle "),
     crearElemento("span", "", "→")
@@ -213,13 +239,40 @@ function darFormatoFecha(fecha) {
 }
 
 /** Estado vacío con un mensaje concreto. */
-function mostrarVacio(mensaje) {
+function mostrarVacio(mensaje, requiereLogin) {
+  configurarVacio({
+    titulo: requiereLogin
+      ? "Inicia sesión para ver tus órdenes"
+      : "Todavía no tienes órdenes registradas",
+    mensaje,
+    login: requiereLogin,
+    reintentar: false,
+  });
+}
+
+/** Error de carga visible en el estado vacío. */
+function mostrarError(mensaje) {
+  configurarVacio({
+    titulo: "No se pudo cargar el historial",
+    mensaje,
+    login: true,
+    reintentar: true,
+  });
+}
+
+/** Deja el panel de estado listo con los botones que correspondan. */
+function configurarVacio({ titulo, mensaje, login, reintentar }) {
+  quitarCargando();
+
   const vacio = document.getElementById("historial-vacio");
   const contenido = document.getElementById("historial-contenido");
-  const conteo = document.querySelector(".numero-ordenes");
+  const conteo = document.getElementById("numero-ordenes");
 
   if (vacio) {
+    vacio.querySelector("h2").textContent = titulo;
     vacio.querySelector("p").textContent = mensaje;
+    vacio.querySelector("#enlace-login").hidden = !login;
+    vacio.querySelector("#reintentar-ordenes").hidden = !reintentar;
     vacio.hidden = false;
   }
 
@@ -232,21 +285,9 @@ function mostrarVacio(mensaje) {
   }
 }
 
-/** Error de carga visible en el estado vacío. */
-function mostrarError(mensaje) {
-  const vacio = document.getElementById("historial-vacio");
-  const contenido = document.getElementById("historial-contenido");
-
-  if (vacio) {
-    vacio.querySelector("h2").textContent = "No se pudo cargar el historial";
-    vacio.querySelector("p").textContent = mensaje;
-    vacio.querySelector(".acciones").hidden = true;
-    vacio.hidden = false;
-  }
-
-  if (contenido) {
-    contenido.hidden = true;
-  }
+/** Quita la fila provisional de carga antes de pintar la respuesta. */
+function quitarCargando() {
+  document.getElementById("cargando-ordenes")?.remove();
 }
 
 /** Crea un elemento con clase y texto opcionales. */

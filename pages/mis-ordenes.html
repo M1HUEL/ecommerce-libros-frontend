@@ -42,7 +42,8 @@
     <div class="encabezado-pagina">
       <h1>Historial de órdenes</h1>
       <p>Consulta el estado y resumen de tus compras.</p>
-      <p class="numero-ordenes">1 orden registrada</p>
+      <p class="numero-ordenes" id="numero-ordenes">Cargando…</p>
+      <p class="nota cuenta-activa" id="cuenta-activa" hidden></p>
     </div>
 
     <section class="panel historial-vacio" id="historial-vacio" hidden>
@@ -50,6 +51,8 @@
       <p>Explora nuestro catálogo y encuentra tu próxima lectura.</p>
       <div class="acciones">
         <a class="boton boton-primario" href="catalogo.html">Explorar catálogo</a>
+        <a class="boton boton-claro" id="enlace-login" href="iniciar-sesion.html" hidden>Iniciar sesión</a>
+        <button class="boton boton-claro" id="reintentar-ordenes" type="button" hidden>Reintentar</button>
       </div>
     </section>
 
@@ -67,25 +70,8 @@
           </tr>
         </thead>
         <tbody id="lista-ordenes">
-          <tr>
-            <td class="orden-id">#1</td>
-            <td><time class="fecha-orden" datetime="2026-11-26T22:00">26/11/2026 22:00</time></td>
-            <td>
-              <div class="historial-producto">
-                <p>
-                  <span class="nombre-producto">Dune</span>
-                  <span class="cantidad-producto">× 2</span>
-                </p>
-                <small>Pasta dura</small>
-              </div>
-            </td>
-            <td>
-              <span class="estado-orden estado-orden-pendiente">Pendiente</span>
-            </td>
-            <td class="importe-orden">$700.00 MXN</td>
-            <td>
-              <a class="enlace-detalle" href="detalle-orden-cliente.html?ordenId=1">Ver detalle <span aria-hidden="true">→</span></a>
-            </td>
+          <tr id="cargando-ordenes">
+            <td colspan="6">Cargando tus órdenes…</td>
           </tr>
         </tbody>
       </table>
@@ -107,7 +93,7 @@
     </div>
   </footer>
 
-  <script type="module" src="../js/pages/mis-ordenes.js"></script>
+  <script type="module" src="../js/pages/mis-ordenes.js?v=2"></script>
   <script type="module" src="../js/header.js"></script>
 </body>
 </html>

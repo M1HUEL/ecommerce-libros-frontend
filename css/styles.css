@@ -2157,6 +2157,16 @@ main.contenedor:has(.detalle) {
   margin-top: 1.5rem;
 }
 
+/* [hidden] debe ganar aunque .panel o .tabla-contenedor definan display. */
+.historial-ordenes [hidden] {
+  display: none !important;
+}
+
+.cuenta-activa {
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+
 /* Resumen discreto del número de órdenes. */
 .numero-ordenes {
   margin-top: 6px;
