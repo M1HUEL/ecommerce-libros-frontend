@@ -44,13 +44,15 @@
       <span aria-hidden="true">/</span>
       <a href="catalogo.html">Catálogo</a>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">Dune</span>
+      <span id="ruta-libro" aria-current="page">Dune</span>
     </nav>
+
+    <p class="mensaje-error" id="mensaje-libro" role="alert" hidden></p>
 
     <section class="seccion detalle">
       <div class="detalle-portada">
         <div class="portada">
-          <img src="../assets/portadas/dune.png" alt="Portada de Dune" loading="lazy" />
+          <img id="portada-libro" src="../assets/portadas/dune.png" alt="Portada de Dune" loading="lazy" />
         </div>
       </div>
 
@@ -80,9 +82,18 @@
 
     <section class="seccion">
       <h2>Presentaciones comerciales</h2>
+      <p class="mensaje-exito" id="mensaje-carrito" role="status" hidden></p>
 
       <ul class="formatos-libro" id="lista-formatos">
-        <li class="formato-libro" data-formato-id="1">
+        <li
+          class="formato-libro"
+          data-formato-id="1"
+          data-libro-id="1"
+          data-titulo="Dune"
+          data-formato="PASTA_DURA"
+          data-precio="350"
+          data-portada="../assets/portadas/dune.png"
+        >
           <h3>Pasta dura</h3>
           <p class="formato-precio"><strong>$350.00 MXN</strong></p>
           <p class="formato-disponible etiqueta-disponible">Disponible</p>
@@ -97,7 +108,15 @@
           <a class="boton boton-primario" href="iniciar-sesion.html" hidden>Iniciar sesión para comprar</a>
         </li>
 
-        <li class="formato-libro" data-formato-id="2">
+        <li
+          class="formato-libro"
+          data-formato-id="2"
+          data-libro-id="1"
+          data-titulo="Dune"
+          data-formato="DIGITAL"
+          data-precio="199"
+          data-portada="../assets/portadas/dune.png"
+        >
           <h3>Digital</h3>
           <p class="formato-precio"><strong>$199.00 MXN</strong></p>
           <p class="formato-agotado etiqueta-agotado">Agotado</p>

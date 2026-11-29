@@ -40,6 +40,36 @@ export async function consultarCatalogo(filtros = {}) {
 }
 
 /**
+ * Consulta el detalle público de un libro, incluidos sus formatos.
+ *
+ * @param {number|string} id Identificador del libro.
+ * @returns {Promise<Object>} Libro con formatos y precios.
+ */
+export async function consultarLibro(id) {
+  const respuesta = await fetch(
+    `${API_BASE}/libros/${encodeURIComponent(id)}`
+  );
+
+  if (!respuesta.ok) {
+    throw new Error(`No se pudo cargar el libro. (${respuesta.status})`);
+  }
+
+  return respuesta.json();
+}
+
+/** Traduce los valores del enum Formato del backend a texto visible. */
+export function nombreFormato(formato) {
+  const nombres = {
+    PASTA_DURA: "Pasta dura",
+    PASTA_BLANDA: "Pasta blanda",
+    DIGITAL: "Digital",
+  };
+
+  const valor = String(formato ?? "");
+  return nombres[valor] ?? valor.replaceAll("_", " ").toLowerCase();
+}
+
+/**
  * Convierte la referencia de portada devuelta por la API en una URL usable.
  *
  * @param {string | null} referencia
