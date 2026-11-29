@@ -43,27 +43,15 @@
       <h1>¡Gracias por tu compra!</h1>
       <p class="confirmacion-texto">Tu orden fue registrada correctamente.</p>
 
-      <p class="orden-numero" id="numero-orden">Orden #1</p>
-      <p class="nota" id="fecha-orden">26/11/2026 22:00</p>
+      <div class="detalle-orden-cabecera">
+        <p class="orden-numero" id="numero-orden">Orden #—</p>
+        <p class="nota" id="fecha-orden">Cargando…</p>
+        <span class="estado-orden estado-orden-pendiente" id="estado-orden">Pendiente</span>
+      </div>
 
       <h2>Resumen de la orden</h2>
 
-      <div class="confirmacion-detalle" id="detalle-orden">
-        <div class="resumen-fila">
-          <div class="checkout-articulo">
-            <span>Dune × 2</span>
-            <small>Pasta dura</small>
-          </div>
-          <span>$700.00 MXN</span>
-        </div>
-
-        <div class="resumen-fila resumen-total">
-          <span>Total</span>
-          <span>$700.00 MXN</span>
-        </div>
-      </div>
-
-      <span class="estado-orden estado-orden-pendiente" id="estado-orden">Pendiente</span>
+      <div class="confirmacion-detalle resumen-orden" id="detalle-orden"></div>
 
       <p class="nota">
         Compra registrada como parte de una simulación académica.
