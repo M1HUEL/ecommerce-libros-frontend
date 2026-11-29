@@ -58,6 +58,11 @@
               <option value="">Cargando direcciones…</option>
             </select>
             <p class="nota" id="nota-direcciones" hidden>Inicia sesión para ver tus direcciones guardadas.</p>
+            <div class="acciones-direcciones" id="acciones-direcciones" hidden>
+              <button class="boton boton-claro" type="button" id="editar-direccion">Editar</button>
+              <button class="boton boton-claro" type="button" id="eliminar-direccion">Eliminar</button>
+            </div>
+            <button class="boton boton-claro" type="button" id="cancelar-edicion" hidden>Cancelar edición</button>
           </div>
 
           <div class="checkout-metodos-pago">
@@ -114,7 +119,7 @@
             <label for="referencias">Referencias (opcional)</label>
             <textarea class="campo campo-formulario" id="referencias" name="referencias" maxlength="500" rows="3"></textarea>
 
-            <button class="boton boton-primario" type="submit">Guardar dirección</button>
+            <button class="boton boton-primario" id="guardar-direccion" type="submit">Guardar dirección</button>
           </form>
         </details>
       </section>
@@ -158,7 +163,7 @@
     </div>
   </footer>
 
-  <script type="module" src="../js/pages/checkout.js"></script>
+  <script type="module" src="../js/pages/checkout.js?v=2"></script>
   <script type="module" src="../js/header.js"></script>
 </body>
 </html>

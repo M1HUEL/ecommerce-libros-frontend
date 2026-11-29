@@ -7,6 +7,14 @@ import {
   sincronizarCarrito,
 } from "../services/CheckoutService.js";
 import { formatearPrecio } from "../services/CatalogoService.js";
+import {
+  listarDirecciones,
+  guardarDireccion as guardarDireccionApi,
+  eliminarDireccion as eliminarDireccionApi,
+} from "../services/DireccionesService.js";
+
+let direccionesGuardadas = [];
+let editandoDireccionId = null;
 
 /**
  * ============================================================
@@ -30,6 +38,22 @@ document.addEventListener("DOMContentLoaded", () => {
   document
     .getElementById("form-checkout")
     ?.addEventListener("submit", confirmarOrden);
+
+  document
+    .getElementById("direccionId")
+    ?.addEventListener("change", actualizarAccionesDireccion);
+
+  document
+    .getElementById("editar-direccion")
+    ?.addEventListener("click", comenzarEdicion);
+
+  document
+    .getElementById("eliminar-direccion")
+    ?.addEventListener("click", eliminarDireccionSeleccionada);
+
+  document
+    .getElementById("cancelar-edicion")
+    ?.addEventListener("click", cancelarEdicion);
 });
 
 /** Crea la orden en la API y abre el comprobante con datos reales. */
@@ -110,6 +134,8 @@ async function cargarDirecciones() {
     );
     select.disabled = true;
     habilitarConfirmar(false);
+    direccionesGuardadas = [];
+    actualizarAccionesDireccion();
 
     if (nota) {
       nota.textContent = "Inicia sesión para ver tus direcciones guardadas.";
@@ -126,11 +152,7 @@ async function cargarDirecciones() {
   }
 
   try {
-    const direcciones = await AuthService.peticionAutenticada(
-      "/direcciones",
-      {},
-      "No se pudieron cargar las direcciones."
-    );
+    const direcciones = await listarDirecciones();
 
     poblarDirecciones(
       select,
@@ -149,6 +171,7 @@ async function cargarDirecciones() {
 
 /** Sustituye las opciones del select por las direcciones reales. */
 function poblarDirecciones(select, direcciones) {
+  direccionesGuardadas = direcciones;
   const sinDirecciones = direcciones.length === 0;
 
   select.replaceChildren(
@@ -173,6 +196,8 @@ function poblarDirecciones(select, direcciones) {
       "Registra una dirección de envío antes de confirmar la orden.";
     nota.hidden = !sinDirecciones;
   }
+
+  actualizarAccionesDireccion();
 }
 
 /** El botón de confirmar solo se habilita si hay una dirección elegible. */
@@ -206,47 +231,169 @@ function resumirDireccion(direccion) {
     .join(" · ");
 }
 
-/** Registra una dirección nueva y la deja seleccionada. */
+/** Registra o actualiza una dirección y la deja seleccionada. */
 async function guardarDireccion(evento) {
   evento.preventDefault();
 
   const formulario = evento.currentTarget;
   const datos = Object.fromEntries(new FormData(formulario).entries());
+  const idEditado = editandoDireccionId;
 
   try {
-    const creada = await AuthService.peticionAutenticada(
-      "/direcciones",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datos),
-      },
-      "No se pudo guardar la dirección."
-    );
+    const guardada = await guardarDireccionApi(datos, idEditado);
 
-    formulario.reset();
-    formulario.elements.pais.value = "México";
-
+    cancelarEdicion();
     await cargarDirecciones();
 
-    if (creada?.id != null) {
-      const select = document.getElementById("direccionId");
+    const select = document.getElementById("direccionId");
 
-      if (select) {
-        select.value = String(creada.id);
-      }
+    if (select && guardada?.id != null) {
+      select.value = String(guardada.id);
+      actualizarAccionesDireccion();
     }
 
-    const detalles = document.querySelector(".checkout-nueva-direccion");
-
-    if (detalles) {
-      detalles.open = false;
-    }
-
-    mostrarMensaje("exito", "Dirección guardada correctamente.");
+    mostrarMensaje(
+      "exito",
+      idEditado != null
+        ? "Dirección actualizada correctamente."
+        : "Dirección guardada correctamente."
+    );
   } catch (error) {
     console.error("No se pudo guardar la dirección:", error);
     mostrarMensaje("error", error.message);
+  }
+}
+
+/** Devuelve la dirección seleccionada en el <select>. */
+function direccionSeleccionada() {
+  const select = document.getElementById("direccionId");
+  const id = Number(select?.value);
+
+  return (
+    direccionesGuardadas.find((direccion) => Number(direccion.id) === id) ??
+    null
+  );
+}
+
+/** Muestra editar/eliminar solo cuando hay una dirección elegida. */
+function actualizarAccionesDireccion() {
+  const acciones = document.getElementById("acciones-direcciones");
+
+  if (acciones) {
+    acciones.hidden =
+      !direccionSeleccionada() || editandoDireccionId !== null;
+  }
+}
+
+/** Carga la dirección elegida en el formulario para editarla. */
+function comenzarEdicion() {
+  const direccion = direccionSeleccionada();
+  const formulario = document.getElementById("form-direccion");
+
+  if (!direccion || !formulario) {
+    return;
+  }
+
+  for (const [campo, valor] of Object.entries(direccion)) {
+    if (campo === "id") {
+      continue;
+    }
+
+    const elemento = formulario.elements[campo];
+
+    if (elemento) {
+      elemento.value = valor ?? "";
+    }
+  }
+
+  editandoDireccionId = Number(direccion.id);
+  establecerBotonGuardar("Actualizar dirección");
+
+  const cancelar = document.getElementById("cancelar-edicion");
+
+  if (cancelar) {
+    cancelar.hidden = false;
+  }
+
+  const detalles = document.querySelector(".checkout-nueva-direccion");
+
+  if (detalles) {
+    detalles.open = true;
+  }
+
+  actualizarAccionesDireccion();
+  formulario.scrollIntoView({ behavior: "smooth", block: "center" });
+  formulario.elements.nombreDestinatario?.focus();
+}
+
+/** Sale del modo edición y deja el formulario limpio. */
+function cancelarEdicion() {
+  editandoDireccionId = null;
+
+  const formulario = document.getElementById("form-direccion");
+
+  if (formulario) {
+    formulario.reset();
+
+    if (formulario.elements.pais) {
+      formulario.elements.pais.value = "México";
+    }
+  }
+
+  establecerBotonGuardar("Guardar dirección");
+
+  const cancelar = document.getElementById("cancelar-edicion");
+
+  if (cancelar) {
+    cancelar.hidden = true;
+  }
+
+  const detalles = document.querySelector(".checkout-nueva-direccion");
+
+  if (detalles) {
+    detalles.open = false;
+  }
+
+  actualizarAccionesDireccion();
+}
+
+/** Elimina la dirección seleccionada después de confirmarlo. */
+async function eliminarDireccionSeleccionada() {
+  const direccion = direccionSeleccionada();
+
+  if (!direccion) {
+    return;
+  }
+
+  if (
+    !window.confirm(
+      `¿Eliminar la dirección de ${direccion.nombreDestinatario}?`
+    )
+  ) {
+    return;
+  }
+
+  try {
+    await eliminarDireccionApi(Number(direccion.id));
+
+    if (editandoDireccionId === Number(direccion.id)) {
+      cancelarEdicion();
+    }
+
+    await cargarDirecciones();
+    mostrarMensaje("exito", "Dirección eliminada correctamente.");
+  } catch (error) {
+    console.error("No se pudo eliminar la dirección:", error);
+    mostrarMensaje("error", error.message);
+  }
+}
+
+/** Cambia la etiqueta del botón de guardar del formulario. */
+function establecerBotonGuardar(texto) {
+  const boton = document.getElementById("guardar-direccion");
+
+  if (boton) {
+    boton.textContent = texto;
   }
 }
 

@@ -1941,6 +1941,22 @@ main.contenedor:has(.detalle) {
   margin-bottom: 20px;
 }
 
+.acciones-direcciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.acciones-direcciones[hidden],
+#cancelar-edicion[hidden] {
+  display: none !important;
+}
+
+#cancelar-edicion {
+  margin-top: 10px;
+}
+
 .checkout-publico .opcion-pago {
   display: flex;
   align-items: center;
