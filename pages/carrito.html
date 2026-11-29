@@ -42,6 +42,7 @@
     <div class="encabezado-pagina">
       <h1>Tu carrito</h1>
       <p>Revisa los libros seleccionados antes de continuar.</p>
+      <p class="numero-articulos">1 producto en tu carrito</p>
     </div>
 
     <div class="mensaje-exito" role="status" hidden></div>
@@ -56,37 +57,44 @@
     <div class="carrito" id="carrito-contenido">
       <ul class="carrito-lista" id="lista-carrito">
         <li class="item-carrito" data-formato-id="1">
-          <div class="portada">PORTADA</div>
+          <div class="portada">
+            <img src="../assets/portadas/dune.png" alt="Portada de Dune" />
+          </div>
 
-          <div>
+          <div class="detalle-item">
             <h3>Dune</h3>
-            <p class="autor">Pasta dura</p>
-            <p class="precio">$350.00 MXN</p>
+            <p class="etiqueta-formato">Pasta dura</p>
+            <p class="precio-unitario"><strong>$350.00 MXN</strong> <span>por ejemplar</span></p>
 
             <form class="cantidad" action="#" method="post">
-              <input class="campo cantidad-input" type="number" name="cantidad" value="2" min="1" step="1" required aria-label="Cantidad de artículos" />
+              <label for="cantidad-1">Cantidad</label>
+              <input id="cantidad-1" class="campo cantidad-input" type="number" name="cantidad" value="2" min="1" step="1" required />
               <button class="boton boton-claro" type="submit">Actualizar</button>
             </form>
 
-            <p class="subtotal-item"><strong>Subtotal:</strong> <span>$700.00 MXN</span></p>
+            <p class="subtotal-item">Subtotal: <strong>$700.00 MXN</strong></p>
           </div>
 
-          <form action="#" method="post">
-            <button class="boton boton-claro" type="submit">Eliminar</button>
+          <form class="accion-eliminar" action="#" method="post">
+            <button class="boton boton-claro boton-eliminar" type="submit" aria-label="Eliminar Dune, pasta dura, del carrito">
+              Eliminar
+            </button>
           </form>
         </li>
       </ul>
 
-      <aside class="resumen">
-        <h2>Resumen de compra</h2>
+      <aside class="resumen" aria-labelledby="titulo-resumen">
+        <h2 id="titulo-resumen">Resumen de compra</h2>
         <div class="resumen-fila">
           <span>Subtotal</span>
           <span id="subtotal-carrito">$700.00 MXN</span>
         </div>
+        <div class="resumen-divisor"></div>
         <div class="resumen-fila resumen-total">
           <span>Total</span>
           <span id="total-carrito">$700.00 MXN</span>
         </div>
+        <p class="resumen-nota">El importe final se confirmará al finalizar la compra.</p>
         <a class="boton boton-primario" href="checkout.html">Continuar al checkout</a>
         <a class="boton boton-claro" href="catalogo.html">Seguir comprando</a>
       </aside>
