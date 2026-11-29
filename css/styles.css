@@ -1905,11 +1905,17 @@ main.contenedor:has(.detalle) {
   min-width: 0;
 }
 
-.checkout-publico .campo-formulario {
+.checkout-publico .campo-formulario,
+.checkout-publico .formulario input,
+.checkout-publico .formulario select,
+.checkout-publico .formulario textarea {
+  display: block;
   width: 100%;
-  min-width: 0;
-  max-width: 100%;
+  min-width: 100%;
+  max-width: none;
   box-sizing: border-box;
+  padding: 14px 16px;
+  font-size: 0.9375rem;
 }
 
 .checkout-entrega,
