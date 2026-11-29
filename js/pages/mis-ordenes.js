@@ -23,14 +23,6 @@ document.addEventListener("DOMContentLoaded", () => {
     .getElementById("reintentar-ordenes")
     ?.addEventListener("click", () => window.location.reload());
 
-  const correo = AuthService.getUser()?.correo;
-  const cuenta = document.getElementById("cuenta-activa");
-
-  if (cuenta && correo) {
-    cuenta.textContent = `Consultando órdenes de ${correo}`;
-    cuenta.hidden = false;
-  }
-
   if (!AuthService.isAuthenticated()) {
     mostrarVacio("Inicia sesión para consultar tus órdenes.", true);
     return;
@@ -55,7 +47,6 @@ function renderizar(ordenes) {
   const lista = document.getElementById("lista-ordenes");
   const vacio = document.getElementById("historial-vacio");
   const contenido = document.getElementById("historial-contenido");
-  const conteo = document.getElementById("numero-ordenes");
 
   quitarCargando();
 
@@ -67,16 +58,6 @@ function renderizar(ordenes) {
 
   if (contenido) {
     contenido.hidden = ordenes.length === 0;
-  }
-
-  if (conteo) {
-    conteo.hidden = false;
-    conteo.textContent =
-      ordenes.length === 0
-        ? "Sin órdenes registradas"
-        : `${ordenes.length} ${
-            ordenes.length === 1 ? "orden registrada" : "órdenes registradas"
-          }`;
   }
 
   if (ordenes.length === 0) {
@@ -269,7 +250,6 @@ function configurarVacio({ titulo, mensaje, login, reintentar }) {
 
   const vacio = document.getElementById("historial-vacio");
   const contenido = document.getElementById("historial-contenido");
-  const conteo = document.getElementById("numero-ordenes");
 
   if (vacio) {
     vacio.querySelector("h2").textContent = titulo;
@@ -281,10 +261,6 @@ function configurarVacio({ titulo, mensaje, login, reintentar }) {
 
   if (contenido) {
     contenido.hidden = true;
-  }
-
-  if (conteo) {
-    conteo.hidden = true;
   }
 }
 
