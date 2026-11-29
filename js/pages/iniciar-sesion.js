@@ -74,7 +74,9 @@ document.addEventListener("DOMContentLoaded", () => {
       await AuthService.login(correo, contrasena);
       window.location.href = destinoTrasLogin();
     } catch (error) {
-      mostrarMensaje(error.message);
+      mostrarMensaje(
+        error.message || "Ocurrió un error inesperado. Inténtalo de nuevo."
+      );
       boton.disabled = false;
       boton.textContent = "Iniciar sesión";
     }

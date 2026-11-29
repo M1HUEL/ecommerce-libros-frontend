@@ -41,7 +41,9 @@ document.addEventListener("DOMContentLoaded", () => {
       await AuthService.registrar(registro);
       window.location.href = "iniciar-sesion.html?registrado=1";
     } catch (error) {
-      mostrarMensaje(error.message);
+      mostrarMensaje(
+        error.message || "Ocurrió un error inesperado. Inténtalo de nuevo."
+      );
       boton.disabled = false;
       boton.textContent = "Registrarme";
     }
