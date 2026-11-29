@@ -86,6 +86,33 @@ class AuthService {
   }
 
   /**
+   * Ejecuta una petición que requiere sesión, agregando el token JWT.
+   *
+   * @param {string} ruta Ruta relativa dentro de /api.
+   * @param {Object} opciones Opciones del fetch.
+   * @param {string} mensajePorDefecto Contexto si la API no envía uno.
+   * @returns {Promise<any>} Datos de la respuesta.
+   */
+  static async peticionAutenticada(
+    ruta,
+    opciones = {},
+    mensajePorDefecto = "No se pudo completar la solicitud."
+  ) {
+    if (!this.isAuthenticated()) {
+      throw new Error("Inicia sesión para continuar.");
+    }
+
+    const headers = new Headers(opciones.headers || {});
+    headers.set("Authorization", `Bearer ${this.getToken()}`);
+
+    return this.peticion(
+      ruta,
+      { ...opciones, headers },
+      mensajePorDefecto
+    );
+  }
+
+  /**
    * Ejecuta una petición, registra el detalle en consola y muestra
    * un mensaje breve al cliente cuando falla.
    *
