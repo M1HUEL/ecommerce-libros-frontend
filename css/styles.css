@@ -1881,7 +1881,7 @@ main.contenedor:has(.detalle) {
 
 /* El formulario de checkout necesita más espacio que el resto de páginas. */
 .checkout-publico.contenedor {
-  max-width: 1440px;
+  max-width: 1600px;
 }
 
 .checkout-publico .checkout {
@@ -1896,7 +1896,7 @@ main.contenedor:has(.detalle) {
 }
 
 .checkout-publico .resumen {
-  flex: 0 0 300px;
+  flex: 0 0 260px;
   min-width: 0;
 }
 
