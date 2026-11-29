@@ -1879,6 +1879,11 @@ main.contenedor:has(.detalle) {
   min-width: 0;
 }
 
+/* El formulario de checkout necesita más espacio que el resto de páginas. */
+.checkout-publico.contenedor {
+  max-width: 1360px;
+}
+
 .checkout-publico .checkout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
