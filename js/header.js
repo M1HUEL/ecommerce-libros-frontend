@@ -1,11 +1,13 @@
+import AuthService from "./services/AuthService.js";
+
 /**
  * ============================================================
- *  header.js — Menú hamburguesa compartido por todas las vistas
+ *  header.js — Menú y sesión compartidos por todas las vistas
  * ============================================================
  *
  * En pantallas pequeñas el botón abre el menú principal a pantalla
  * completa. En escritorio los estilos lo ocultan y el menú se muestra
- * siempre, así que este archivo no interfiere con ese comportamiento.
+ * siempre. También adapta el enlace de acceso según la sesión.
  */
 document.addEventListener("DOMContentLoaded", () => {
   const boton = document.querySelector(".menu-hamburguesa");
@@ -13,6 +15,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!boton || !menu) {
     return;
+  }
+
+  const ingresar = menu.querySelector(".menu-ingresar");
+  const cerrarSesion = menu.querySelector(".menu-cerrar");
+
+  if (ingresar && cerrarSesion) {
+    const autenticado = AuthService.isAuthenticated();
+
+    ingresar.hidden = autenticado;
+    cerrarSesion.hidden = !autenticado;
+
+    cerrarSesion.querySelector("button").addEventListener("click", () => {
+      AuthService.logout();
+      window.location.href =
+        document.querySelector(".logo")?.getAttribute("href") || "index.html";
+    });
   }
 
   /**
