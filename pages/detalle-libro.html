@@ -39,9 +39,13 @@
   </header>
 
   <main class="contenedor">
-    <section class="seccion">
-      <a href="../index.html">← Volver al inicio</a>
-    </section>
+    <nav class="ruta-navegacion" aria-label="Ruta de navegación">
+      <a href="../index.html">Inicio</a>
+      <span aria-hidden="true">/</span>
+      <a href="catalogo.html">Catálogo</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Dune</span>
+    </nav>
 
     <section class="seccion detalle">
       <div class="detalle-portada">
@@ -53,12 +57,24 @@
       <div class="detalle-info">
         <h1 id="titulo-libro">Dune</h1>
         <p class="detalle-autor" id="autor-libro">Frank Herbert</p>
-        <p><strong>Categoría:</strong> <span id="categoria-libro">Ciencia ficción</span></p>
-        <p><strong>Editorial:</strong> <span id="editorial-libro">Chilton</span></p>
-        <h2>Sinopsis</h2>
-        <p id="sinopsis-libro">
-          Una novela clásica de ciencia ficción ambientada en el planeta Arrakis.
-        </p>
+
+        <div class="detalle-datos">
+          <p>
+            <span class="detalle-etiqueta">Categoría:</span>
+            <span id="categoria-libro">Ciencia ficción</span>
+          </p>
+          <p>
+            <span class="detalle-etiqueta">Editorial:</span>
+            <span id="editorial-libro">Chilton</span>
+          </p>
+        </div>
+
+        <div class="detalle-sinopsis">
+          <h2>Sinopsis</h2>
+          <p id="sinopsis-libro">
+            Una novela clásica de ciencia ficción ambientada en el planeta Arrakis.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -68,7 +84,7 @@
       <ul class="formatos-libro" id="lista-formatos">
         <li class="formato-libro" data-formato-id="1">
           <h3>Pasta dura</h3>
-          <p><strong>$350.00 MXN</strong></p>
+          <p class="formato-precio"><strong>$350.00 MXN</strong></p>
           <p class="formato-disponible etiqueta-disponible">Disponible</p>
           <form class="formulario-agregar-carrito" action="#" method="post">
             <input type="hidden" name="formatoLibroId" value="1" />
@@ -83,7 +99,7 @@
 
         <li class="formato-libro" data-formato-id="2">
           <h3>Digital</h3>
-          <p><strong>$199.00 MXN</strong></p>
+          <p class="formato-precio"><strong>$199.00 MXN</strong></p>
           <p class="formato-agotado etiqueta-agotado">Agotado</p>
         </li>
       </ul>

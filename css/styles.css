@@ -1434,6 +1434,40 @@ main.contenedor:has(.detalle) {
   padding-bottom: 40px;
 }
 
+/* Ruta de navegación por encima del producto. */
+.ruta-navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  font-size: 0.8125rem;
+  color: var(--color-secundario);
+}
+.ruta-navegacion a:hover {
+  color: var(--color-primario);
+  text-decoration: underline;
+}
+.ruta-navegacion [aria-current="page"] {
+  color: var(--color-texto);
+  font-weight: 600;
+}
+
+.detalle-etiqueta {
+  color: var(--color-secundario);
+  font-weight: 600;
+}
+
+.detalle-sinopsis {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-borde);
+}
+.detalle-sinopsis h2 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
 /* Evita desbordamientos de la información bibliográfica. */
 .detalle-info {
   min-width: 0;
@@ -1496,6 +1530,20 @@ main.contenedor:has(.detalle) {
 .formato-libro .etiqueta-disponible,
 .formato-libro .etiqueta-agotado {
   margin: 0;
+}
+
+.formato-precio {
+  margin: 0;
+}
+
+/* El formulario queda abajo y el botón ocupa todo el ancho de la tarjeta. */
+.formato-libro .formulario-agregar-carrito {
+  width: 100%;
+  margin-top: auto;
+}
+.formato-libro .formulario-agregar-carrito .boton {
+  width: 100%;
+  text-align: center;
 }
 
 /* Adaptación del detalle para dispositivos móviles. */
