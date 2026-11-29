@@ -29,9 +29,35 @@ document.addEventListener("DOMContentLoaded", () => {
     ?.addEventListener("submit", confirmarOrden);
 });
 
-/** Simula la confirmación: evita el POST a "#" y abre la página de orden. */
+/** Simula la confirmación: guarda la orden en local y abre su comprobante. */
 function confirmarOrden(evento) {
   evento.preventDefault();
+
+  const items = CarritoService.obtener();
+
+  if (items.length === 0) {
+    return;
+  }
+
+  const { total } = CarritoService.calcularTotales();
+  const orden = {
+    numero: `${Date.now()}`.slice(-6),
+    fecha: new Date().toISOString(),
+    items,
+    total,
+  };
+
+  try {
+    const historial = JSON.parse(
+      localStorage.getItem("ordenesLocales") || "[]"
+    );
+    historial.unshift(orden);
+    localStorage.setItem("ordenesLocales", JSON.stringify(historial));
+  } catch (error) {
+    console.error("No se pudo guardar el historial local:", error);
+  }
+
+  CarritoService.vaciar();
   window.location.href = "orden-confirmada.html";
 }
 
