@@ -10,11 +10,11 @@ const TIEMPO_ESPERA_MS = 10000;
 const MENSAJE_GENERAL = "Ocurrió un error inesperado.";
 
 /** Errores esperados de la API: su mensaje es seguro y útil para el cliente. */
-const ESTADOS_CON_MENSAJE = new Set([400, 401, 409]);
+const ESTADOS_CON_MENSAJE = new Set([400, 401, 404, 409]);
 
 /**
  * ============================================================
- *  AuthService — Inicio de sesión, registro y sesión
+ *  AuthService — Inicio de sesión, registro, sesión y peticiones
  * ============================================================
  *
  * La API responde al login con:
@@ -23,6 +23,10 @@ const ESTADOS_CON_MENSAJE = new Set([400, 401, 409]);
  * Guardamos en localStorage:
  *   - token → se envía como Authorization: Bearer <token>
  *   - user  → datos mínimos de la sesión para mostrar al cliente
+ *
+ * Todas las peticiones de este servicio incluyen el Bearer cuando hay
+ * una sesión vigente, incluso en los endpoints públicos. Solo se
+ * omiten login y registro para no mezclar sesiones anteriores.
  */
 class AuthService {
   /**
@@ -86,14 +90,15 @@ class AuthService {
   }
 
   /**
-   * Ejecuta una petición que requiere sesión, agregando el token JWT.
+   * Ejecuta una petición que requiere sesión. El token se agrega de
+   * forma centralizada en peticion().
    *
    * @param {string} ruta Ruta relativa dentro de /api.
    * @param {Object} opciones Opciones del fetch.
    * @param {string} mensajePorDefecto Contexto si la API no envía uno.
    * @returns {Promise<any>} Datos de la respuesta.
    */
-  static async peticionAutenticada(
+  static peticionAutenticada(
     ruta,
     opciones = {},
     mensajePorDefecto = "No se pudo completar la solicitud."
@@ -102,14 +107,25 @@ class AuthService {
       throw new Error("Inicia sesión para continuar.");
     }
 
-    const headers = new Headers(opciones.headers || {});
-    headers.set("Authorization", `Bearer ${this.getToken()}`);
+    return this.peticion(ruta, opciones, mensajePorDefecto);
+  }
 
-    return this.peticion(
-      ruta,
-      { ...opciones, headers },
-      mensajePorDefecto
-    );
+  /**
+   * Agrega el Bearer a las opciones cuando hay una sesión vigente.
+   * Login y registro quedan fuera para no enviar un token anterior.
+   */
+  static conToken(ruta, opciones = {}) {
+    const headers = new Headers(opciones.headers || {});
+
+    if (
+      !headers.has("Authorization") &&
+      !ruta.startsWith("/auth/") &&
+      this.isAuthenticated()
+    ) {
+      headers.set("Authorization", `Bearer ${this.getToken()}`);
+    }
+
+    return { ...opciones, headers };
   }
 
   /**
@@ -132,7 +148,7 @@ class AuthService {
 
     try {
       respuesta = await fetch(`${BASE_URL}${ruta}`, {
-        ...opciones,
+        ...this.conToken(ruta, opciones),
         signal: controlador.signal,
       });
     } catch (error) {
@@ -143,6 +159,49 @@ class AuthService {
     }
 
     return this.handleResponse(respuesta, mensajePorDefecto);
+  }
+
+  /**
+   * Descarga un archivo protegido por JWT. Usa el mismo header Bearer
+   * que el resto de la API y devuelve un Blob para crear la descarga
+   * en el navegador sin exponer el token en la URL.
+   *
+   * @param {string} ruta Ruta relativa dentro de /api.
+   * @param {string} mensajePorDefecto Mensaje si la API no envía uno.
+   * @returns {Promise<Blob>} Contenido del archivo.
+   */
+  static async peticionArchivo(
+    ruta,
+    mensajePorDefecto = "No se pudo descargar el archivo."
+  ) {
+    const controlador = new AbortController();
+    const temporizador = setTimeout(
+      () => controlador.abort(),
+      TIEMPO_ESPERA_MS
+    );
+
+    try {
+      const respuesta = await fetch(`${BASE_URL}${ruta}`, {
+        ...this.conToken(ruta, { method: "GET" }),
+        signal: controlador.signal,
+      });
+
+      if (!respuesta.ok) {
+        await this.handleResponse(respuesta, mensajePorDefecto);
+        throw new Error(MENSAJE_GENERAL);
+      }
+
+      return await respuesta.blob();
+    } catch (error) {
+      if (error.name === "AbortError") {
+        console.error("Tiempo de espera agotado al descargar:", error);
+        throw new Error(MENSAJE_GENERAL);
+      }
+
+      throw error;
+    } finally {
+      clearTimeout(temporizador);
+    }
   }
 
   /**

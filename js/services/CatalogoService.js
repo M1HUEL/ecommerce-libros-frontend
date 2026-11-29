@@ -3,13 +3,15 @@
  *  CatalogoService.js — Acceso público al catálogo de la API
  * ============================================================
  *
- * El endpoint es público, por lo que no se envía token.
+ * Los endpoints son públicos, pero si hay sesión se envía el Bearer
+ * de forma centralizada a través de AuthService.
  * Las portadas pueden venir como ruta relativa (/uploads/...),
  * como URL absoluta o ser nulas; urlImagen las deja listas para
  * usar en un <img> del frontend.
  */
 
-const API_BASE = "http://localhost:8080/api";
+import AuthService from "./AuthService.js";
+
 const API_ORIGIN = "http://localhost:8080";
 
 /**
@@ -28,15 +30,12 @@ export async function consultarCatalogo(filtros = {}) {
   }
 
   const consulta = parametros.toString();
-  const respuesta = await fetch(
-    `${API_BASE}/catalogo${consulta ? `?${consulta}` : ""}`
+
+  return AuthService.peticion(
+    `/catalogo${consulta ? `?${consulta}` : ""}`,
+    { method: "GET" },
+    "No se pudo cargar el catálogo."
   );
-
-  if (!respuesta.ok) {
-    throw new Error(`No se pudo cargar el catálogo. (${respuesta.status})`);
-  }
-
-  return respuesta.json();
 }
 
 /**
@@ -45,16 +44,12 @@ export async function consultarCatalogo(filtros = {}) {
  * @param {number|string} id Identificador del libro.
  * @returns {Promise<Object>} Libro con formatos y precios.
  */
-export async function consultarLibro(id) {
-  const respuesta = await fetch(
-    `${API_BASE}/libros/${encodeURIComponent(id)}`
+export function consultarLibro(id) {
+  return AuthService.peticion(
+    `/libros/${encodeURIComponent(id)}`,
+    { method: "GET" },
+    "No se pudo cargar el libro."
   );
-
-  if (!respuesta.ok) {
-    throw new Error(`No se pudo cargar el libro. (${respuesta.status})`);
-  }
-
-  return respuesta.json();
 }
 
 /** Traduce los valores del enum Formato del backend a texto visible. */

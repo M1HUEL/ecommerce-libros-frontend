@@ -117,7 +117,7 @@ function crearDescripcion(detalle) {
   return parrafo;
 }
 
-/** Enlace a la descarga digital protegida por JWT. */
+/** Descarga el PDF con el JWT en el header, nunca en la URL. */
 function crearDescarga(formatoLibroId) {
   const enlace = crearElemento(
     "a",
@@ -125,17 +125,61 @@ function crearDescarga(formatoLibroId) {
     "Descargar PDF de demostración"
   );
 
-  const ordenId = new URLSearchParams(window.location.search).get("ordenId");
-  const token = AuthService.getToken();
-
-  enlace.href = `http://localhost:8080/api/ordenes/${encodeURIComponent(
-    ordenId ?? ""
-  )}/descargar/${encodeURIComponent(formatoLibroId ?? "")}?token=${encodeURIComponent(
-    token ?? ""
-  )}`;
+  enlace.href = "#";
   enlace.hidden = false;
+  enlace.addEventListener("click", (evento) => {
+    evento.preventDefault();
+    descargarPdf(enlace, formatoLibroId);
+  });
 
   return enlace;
+}
+
+/** Pide el archivo a la API y lo guarda con el nombre del backend. */
+async function descargarPdf(enlace, formatoLibroId) {
+  const ordenId = new URLSearchParams(window.location.search).get("ordenId");
+  const estado = crearEstadoDescarga(enlace);
+
+  enlace.setAttribute("aria-busy", "true");
+  enlace.textContent = "Preparando descarga…";
+  estado.textContent = "";
+
+  try {
+    const archivo = await AuthService.peticionArchivo(
+      `/ordenes/${encodeURIComponent(
+        ordenId ?? ""
+      )}/descargar/${encodeURIComponent(formatoLibroId ?? "")}`,
+      "No se pudo descargar el PDF."
+    );
+
+    const url = URL.createObjectURL(archivo);
+    const temporal = document.createElement("a");
+    temporal.href = url;
+    temporal.download = "raudskinna-muestra-digital.pdf";
+    document.body.append(temporal);
+    temporal.click();
+    temporal.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error("No se pudo descargar el PDF:", error);
+    estado.textContent = error.message;
+  } finally {
+    enlace.removeAttribute("aria-busy");
+    enlace.textContent = "Descargar PDF de demostración";
+  }
+}
+
+/** Devuelve el espacio para mensajes junto al botón de descarga. */
+function crearEstadoDescarga(enlace) {
+  let estado = enlace.nextElementSibling;
+
+  if (!estado || !estado.classList.contains("descarga-estado")) {
+    estado = crearElemento("span", "nota descarga-estado");
+    estado.setAttribute("role", "status");
+    enlace.after(estado);
+  }
+
+  return estado;
 }
 
 /** Fila final con el total de la orden. */
