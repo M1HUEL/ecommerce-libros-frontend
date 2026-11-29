@@ -65,6 +65,15 @@ button:focus-visible {
   outline: 2px solid var(--color-acento);
   outline-offset: 2px;
 }
+/* El carrito es un <a>, así que también hay que limpiar su foco. */
+.boton:focus {
+  outline: none;
+  box-shadow: none;
+}
+.boton:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
 
 h1,
 h2,
@@ -220,6 +229,7 @@ h3 {
   border-radius: 8px;
   border: 1px solid transparent;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 /* Evita que .boton anule el atributo hidden de las acciones. */
 .boton[hidden] {
