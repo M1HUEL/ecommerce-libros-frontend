@@ -1762,6 +1762,12 @@ main.contenedor:has(.detalle) {
   display: none;
 }
 
+/* .carrito define display:grid, que anula el hidden del navegador.
+   Sin esto, el resumen seguía visible con el carrito vacío. */
+.carrito-publico .carrito[hidden] {
+  display: none;
+}
+
 /* Identificar visualmente las acciones no disponibles. */
 .carrito-publico .boton:disabled {
   opacity: 0.55;
