@@ -13,21 +13,28 @@
       <a class="logo" href="../index.html">
         <img src="../assets/logo.png" alt="Librería Raudskinna" />
       </a>
-      <button class="menu-hamburguesa" type="button" aria-label="Abrir menú" aria-controls="menu-principal" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
       <nav id="menu-principal" class="menu-principal" aria-label="Principal">
         <ul class="menu">
           <li><a href="../index.html">Inicio</a></li>
           <li><a href="catalogo.html" aria-current="page">Catálogo</a></li>
-          <li class="menu-ingresar"><a href="iniciar-sesion.html">Iniciar sesión</a></li>
-          <li class="menu-cerrar" hidden>
-            <button type="button">Cerrar sesión</button>
-          </li>
           <li><a href="mis-ordenes.html">Mis órdenes</a></li>
-          <li><a href="carrito.html">Carrito</a></li>
         </ul>
       </nav>
+      <div class="acciones-encabezado">
+        <a class="boton boton-primario accion-ingresar" href="iniciar-sesion.html">Iniciar sesión</a>
+        <button class="boton boton-primario accion-cerrar" type="button" hidden>Cerrar sesión</button>
+        <a class="boton boton-claro boton-carrito" href="carrito.html" aria-label="Carrito">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5"></circle>
+            <circle cx="18" cy="20" r="1.5"></circle>
+            <path d="M2 3h2.5l2.2 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 7H6"></path>
+          </svg>
+          <span>Carrito</span>
+        </a>
+        <button class="menu-hamburguesa" type="button" aria-label="Abrir menú" aria-controls="menu-principal" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
