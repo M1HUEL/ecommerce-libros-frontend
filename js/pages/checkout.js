@@ -2,6 +2,10 @@ import AuthService from "../services/AuthService.js";
 import CarritoService, {
   EVENTO_CARRITO_ACTUALIZADO,
 } from "../services/CarritoService.js";
+import {
+  confirmarOrden as confirmarOrdenApi,
+  sincronizarCarrito,
+} from "../services/CheckoutService.js";
 import { formatearPrecio } from "../services/CatalogoService.js";
 
 /**
@@ -29,22 +33,55 @@ document.addEventListener("DOMContentLoaded", () => {
     ?.addEventListener("submit", confirmarOrden);
 });
 
-/** Simula la confirmación: guarda la orden en local y abre su comprobante. */
-function confirmarOrden(evento) {
+/** Crea la orden en la API y abre el comprobante con datos reales. */
+async function confirmarOrden(evento) {
   evento.preventDefault();
 
   const items = CarritoService.obtener();
 
-  if (items.length === 0) {
+  if (items.length === 0 || !AuthService.isAuthenticated()) {
+    mostrarMensaje("error", "Inicia sesión para confirmar la orden.");
     return;
   }
 
+  const formulario = evento.currentTarget;
+  const direccionId = Number(formulario.elements.direccionId?.value);
+  const metodoPago = formulario.elements.metodoPago?.value;
+  const boton = document.getElementById("boton-confirmar");
+
+  if (boton) {
+    boton.disabled = true;
+  }
+
+  try {
+    await sincronizarCarrito(items);
+
+    const respuesta = await confirmarOrdenApi(
+      Number.isInteger(direccionId) && direccionId > 0
+        ? direccionId
+        : null,
+      metodoPago
+    );
+
+    guardarComprobante(respuesta, items);
+    CarritoService.vaciar();
+    window.location.href = "orden-confirmada.html";
+  } catch (error) {
+    console.error("No se pudo confirmar la orden:", error);
+    mostrarMensaje("error", error.message);
+    habilitarConfirmar(true);
+  }
+}
+
+/** Guarda la respuesta real de la API para mostrarla en el comprobante. */
+function guardarComprobante(respuesta, items) {
   const { total } = CarritoService.calcularTotales();
   const orden = {
-    numero: `${Date.now()}`.slice(-6),
-    fecha: new Date().toISOString(),
+    numero: respuesta?.ordenId,
+    fecha: respuesta?.fecha,
+    estado: respuesta?.estado ?? "PENDIENTE",
     items,
-    total,
+    total: respuesta?.total ?? total,
   };
 
   try {
@@ -54,11 +91,8 @@ function confirmarOrden(evento) {
     historial.unshift(orden);
     localStorage.setItem("ordenesLocales", JSON.stringify(historial));
   } catch (error) {
-    console.error("No se pudo guardar el historial local:", error);
+    console.error("No se pudo guardar el comprobante local:", error);
   }
-
-  CarritoService.vaciar();
-  window.location.href = "orden-confirmada.html";
 }
 
 /** Carga las direcciones del cliente autenticado desde la API. */
