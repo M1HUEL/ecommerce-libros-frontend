@@ -1956,6 +1956,32 @@ main.contenedor:has(.detalle) {
   gap: 12px;
 }
 
+/* Más aire entre bloques en el detalle de una orden. */
+.detalle-orden-publico .confirmacion {
+  padding: 32px;
+}
+.detalle-orden-publico .confirmacion > h1 {
+  margin-bottom: 20px;
+}
+.detalle-orden-publico .detalle-orden-cabecera {
+  gap: 12px 20px;
+  margin-bottom: 32px;
+}
+.detalle-orden-publico .confirmacion > h2 {
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+.detalle-orden-publico .resumen-orden {
+  margin-bottom: 24px;
+}
+.detalle-orden-publico .nota {
+  margin-top: 18px;
+}
+.detalle-orden-publico .acciones {
+  margin-top: 24px;
+  gap: 14px;
+}
+
 /* Diseño responsivo para tablets y dispositivos móviles. */
 @media (max-width: 1000px) {
 
