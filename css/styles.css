@@ -1998,6 +1998,57 @@ main.contenedor:has(.detalle) {
   margin-top: 1.5rem;
 }
 
+/* Resumen discreto del número de órdenes. */
+.numero-ordenes {
+  margin-top: 6px;
+  color: var(--color-secundario);
+  font-size: 0.875rem;
+}
+
+/* La tabla conserva su ancho mínimo y se desplaza en móvil. */
+.historial-ordenes .tabla td {
+  vertical-align: middle;
+}
+.historial-ordenes .tabla tbody tr:hover {
+  background: color-mix(in srgb, var(--color-acento) 8%, transparent);
+}
+.historial-ordenes .tabla .orden-id {
+  color: var(--color-primario);
+}
+.fecha-orden {
+  white-space: nowrap;
+  color: var(--color-secundario);
+  font-size: 0.875rem;
+}
+.importe-orden {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.historial-producto p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.historial-producto .nombre-producto {
+  font-weight: 600;
+}
+.historial-producto .cantidad-producto {
+  color: var(--color-secundario);
+}
+.historial-producto small {
+  color: var(--color-secundario);
+  font-size: 0.75rem;
+}
+
+.historial-ordenes .enlace-detalle {
+  white-space: nowrap;
+}
+.historial-ordenes .enlace-detalle span {
+  margin-left: 4px;
+}
+
 
 /* =========================================================
    RAUDSKINNA - AJUSTES RESPONSIVOS DEL CATÁLOGO
