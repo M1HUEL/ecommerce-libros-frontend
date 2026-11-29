@@ -1941,6 +1941,32 @@ main.contenedor:has(.detalle) {
   margin-bottom: 20px;
 }
 
+.campo-direccion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.campo-direccion .campo-formulario {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cargando-campo[hidden] {
+  display: none !important;
+}
+
+.cargando-campo .cargando {
+  min-height: 0;
+  padding: 0;
+}
+
+.cargando-campo .spinner {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+}
+
 .acciones-direcciones {
   display: flex;
   flex-wrap: wrap;

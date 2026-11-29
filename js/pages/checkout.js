@@ -7,6 +7,7 @@ import {
   sincronizarCarrito,
 } from "../services/CheckoutService.js";
 import { formatearPrecio } from "../services/CatalogoService.js";
+import { crearCargando } from "../ui/cargando.js";
 import {
   listarDirecciones,
   guardarDireccion as guardarDireccionApi,
@@ -130,6 +131,7 @@ async function cargarDirecciones() {
   const nota = document.getElementById("nota-direcciones");
 
   if (!AuthService.isAuthenticated()) {
+    ocultarCargandoDirecciones();
     select.replaceChildren(
       crearOpcion("", "Inicia sesión para ver tus direcciones")
     );
@@ -146,11 +148,20 @@ async function cargarDirecciones() {
     return;
   }
 
-  select.disabled = false;
+  const cargando = document.getElementById("cargando-direcciones");
+
+  if (cargando) {
+    cargando.replaceChildren(crearCargando("Cargando direcciones…"));
+    cargando.hidden = false;
+  }
+
+  select.disabled = true;
 
   if (nota) {
     nota.hidden = true;
   }
+
+  let fallo = false;
 
   try {
     const direcciones = await listarDirecciones();
@@ -160,13 +171,29 @@ async function cargarDirecciones() {
       Array.isArray(direcciones) ? direcciones : []
     );
   } catch (error) {
+    fallo = true;
     console.error("No se pudieron cargar las direcciones:", error);
     select.replaceChildren(
       crearOpcion("", "No se pudieron cargar las direcciones")
     );
-    select.disabled = true;
     habilitarConfirmar(false);
     mostrarMensaje("error", error.message);
+  } finally {
+    ocultarCargandoDirecciones();
+
+    if (!fallo) {
+      select.disabled = false;
+    }
+  }
+}
+
+/** Oculta el spinner compacto del selector de direcciones. */
+function ocultarCargandoDirecciones() {
+  const cargando = document.getElementById("cargando-direcciones");
+
+  if (cargando) {
+    cargando.hidden = true;
+    cargando.replaceChildren();
   }
 }
 
