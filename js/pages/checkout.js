@@ -1,3 +1,4 @@
+import AuthService from "../services/AuthService.js";
 import CarritoService, {
   EVENTO_CARRITO_ACTUALIZADO,
 } from "../services/CarritoService.js";
@@ -15,9 +16,162 @@ import { formatearPrecio } from "../services/CatalogoService.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   renderizar();
+  cargarDirecciones();
 
   document.addEventListener(EVENTO_CARRITO_ACTUALIZADO, renderizar);
+
+  document
+    .getElementById("form-direccion")
+    ?.addEventListener("submit", guardarDireccion);
 });
+
+/** Carga las direcciones del cliente autenticado desde la API. */
+async function cargarDirecciones() {
+  const select = document.getElementById("direccionId");
+
+  if (!select) {
+    return;
+  }
+
+  const nota = document.getElementById("nota-direcciones");
+
+  if (!AuthService.isAuthenticated()) {
+    select.replaceChildren(
+      crearOpcion("", "Inicia sesión para ver tus direcciones")
+    );
+    select.disabled = true;
+
+    if (nota) {
+      nota.hidden = false;
+    }
+
+    return;
+  }
+
+  select.disabled = false;
+
+  if (nota) {
+    nota.hidden = true;
+  }
+
+  try {
+    const direcciones = await AuthService.peticionAutenticada(
+      "/direcciones",
+      {},
+      "No se pudieron cargar las direcciones."
+    );
+
+    poblarDirecciones(
+      select,
+      Array.isArray(direcciones) ? direcciones : []
+    );
+  } catch (error) {
+    console.error("No se pudieron cargar las direcciones:", error);
+    select.replaceChildren(
+      crearOpcion("", "No se pudieron cargar las direcciones")
+    );
+    mostrarMensaje("error", error.message);
+  }
+}
+
+/** Sustituye las opciones del select por las direcciones reales. */
+function poblarDirecciones(select, direcciones) {
+  const opciones = [
+    crearOpcion(
+      "",
+      direcciones.length
+        ? "Selecciona una dirección"
+        : "No tienes direcciones guardadas"
+    ),
+    ...direcciones.map((direccion) =>
+      crearOpcion(direccion.id, resumirDireccion(direccion))
+    ),
+  ];
+
+  select.replaceChildren(...opciones);
+}
+
+/** Resume una dirección en una sola línea legible para el select. */
+function resumirDireccion(direccion) {
+  const numero = [
+    direccion.numeroExterior,
+    direccion.numeroInterior &&
+      `int. ${direccion.numeroInterior}`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return [
+    direccion.nombreDestinatario,
+    `${direccion.calle} ${numero}`.trim(),
+    direccion.colonia,
+    direccion.ciudad,
+    direccion.estado,
+    `CP ${direccion.codigoPostal}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Registra una dirección nueva y la deja seleccionada. */
+async function guardarDireccion(evento) {
+  evento.preventDefault();
+
+  const formulario = evento.currentTarget;
+  const datos = Object.fromEntries(new FormData(formulario).entries());
+
+  try {
+    const creada = await AuthService.peticionAutenticada(
+      "/direcciones",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      },
+      "No se pudo guardar la dirección."
+    );
+
+    formulario.reset();
+    formulario.elements.pais.value = "México";
+
+    await cargarDirecciones();
+
+    if (creada?.id != null) {
+      const select = document.getElementById("direccionId");
+
+      if (select) {
+        select.value = String(creada.id);
+      }
+    }
+
+    const detalles = document.querySelector(".checkout-nueva-direccion");
+
+    if (detalles) {
+      detalles.open = false;
+    }
+
+    mostrarMensaje("exito", "Dirección guardada correctamente.");
+  } catch (error) {
+    console.error("No se pudo guardar la dirección:", error);
+    mostrarMensaje("error", error.message);
+  }
+}
+
+/** Muestra el mensaje indicado y oculta el otro. */
+function mostrarMensaje(tipo, texto) {
+  const exito = document.querySelector(".mensaje-exito");
+  const error = document.querySelector(".mensaje-error");
+
+  if (exito) {
+    exito.textContent = tipo === "exito" ? texto : "";
+    exito.hidden = tipo !== "exito";
+  }
+
+  if (error) {
+    error.textContent = tipo === "error" ? texto : "";
+    error.hidden = tipo !== "error";
+  }
+}
 
 /** Repinta los artículos y los importes del resumen. */
 function renderizar() {
@@ -91,6 +245,14 @@ function crearElemento(etiqueta, clase = "", texto = null) {
   }
 
   return elemento;
+}
+
+/** Crea una <option> sin interpolar HTML. */
+function crearOpcion(valor, texto) {
+  const opcion = document.createElement("option");
+  opcion.value = valor == null ? "" : String(valor);
+  opcion.textContent = texto;
+  return opcion;
 }
 
 /** Asigna texto a un elemento por identificador, si existe. */
