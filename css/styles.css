@@ -741,6 +741,47 @@ h3 {
   border-color: var(--color-error);
 }
 
+/* Confirmación para vaciar el carrito, con la paleta de la tienda. */
+.modal-confirmacion {
+  width: min(420px, calc(100% - 32px));
+  max-width: none;
+  padding: 28px;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: 0 18px 40px
+    color-mix(in srgb, var(--color-texto) 22%, transparent);
+}
+.modal-confirmacion::backdrop {
+  background: color-mix(in srgb, var(--color-texto) 55%, transparent);
+}
+.modal-confirmacion h2 {
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+}
+.modal-confirmacion p {
+  color: var(--color-secundario);
+  font-size: 0.9375rem;
+  margin-bottom: 22px;
+}
+.modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .modal-acciones {
+    flex-direction: column;
+  }
+  .modal-acciones .boton {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+  }
+}
+
 /* Separa el subtotal del total sin inventar cargos adicionales. */
 .resumen-divisor {
   border-top: 1px solid var(--color-borde);

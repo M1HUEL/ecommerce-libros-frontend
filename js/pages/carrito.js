@@ -29,14 +29,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const vaciar = document.getElementById("boton-vaciar");
   const mensajeError = document.querySelector(".mensaje-error");
 
-  vaciar?.addEventListener("click", () => {
-    const confirmado = window.confirm(
-      "¿Vaciar el carrito? Se eliminarán todos los artículos."
-    );
+  const modal = document.getElementById("modal-vaciar");
+  const cancelar = document.getElementById("cancelar-vaciar");
+  const confirmar = document.getElementById("confirmar-vaciar");
 
-    if (confirmado) {
+  vaciar?.addEventListener("click", () => {
+    if (typeof modal?.showModal === "function") {
+      modal.showModal();
+    } else if (window.confirm("¿Vaciar el carrito?")) {
       CarritoService.vaciar();
     }
+  });
+
+  cancelar?.addEventListener("click", () => modal?.close());
+
+  confirmar?.addEventListener("click", () => {
+    CarritoService.vaciar();
+    modal?.close();
   });
 
   lista.addEventListener("submit", (evento) => {
