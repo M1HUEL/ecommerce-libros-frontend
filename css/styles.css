@@ -1911,6 +1911,44 @@ main.contenedor:has(.detalle) {
   text-align: left;
 }
 
+/* Número, fecha y estado de la orden en una sola fila. */
+.confirmacion-publica .detalle-orden-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 24px;
+}
+.confirmacion-publica .detalle-orden-cabecera .orden-numero {
+  margin-bottom: 0;
+}
+.confirmacion-publica .detalle-orden-cabecera .nota {
+  margin-top: 0;
+}
+
+/* El resumen de una orden necesita más espacio que el de checkout. */
+.confirmacion-publica .resumen-orden {
+  max-width: none;
+}
+.confirmacion-publica .resumen-orden .resumen-fila {
+  align-items: flex-start;
+}
+.confirmacion-publica .nombre-articulo {
+  font-size: 1rem;
+  margin-bottom: 2px;
+}
+.confirmacion-publica .checkout-articulo p {
+  font-size: 0.875rem;
+  color: var(--color-secundario);
+}
+.confirmacion-publica .cantidad-articulo {
+  color: var(--color-texto);
+  font-weight: 600;
+}
+.confirmacion-publica .importe-linea {
+  font-weight: 600;
+}
+
 .confirmacion-publica .acciones {
   display: flex;
   justify-content: center;
@@ -1933,6 +1971,11 @@ main.contenedor:has(.detalle) {
   .checkout-publico .resumen,
   .confirmacion-publica .panel {
     padding: 16px;
+  }
+
+  .confirmacion-publica .detalle-orden-cabecera {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .confirmacion-publica .acciones {

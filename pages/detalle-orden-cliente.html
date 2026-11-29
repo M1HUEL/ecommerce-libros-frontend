@@ -39,25 +39,37 @@
   </header>
 
   <main class="contenedor confirmacion-publica">
-    <section class="panel confirmacion">
-      <h1>Detalle de tu orden</h1>
-      <p class="orden-numero" id="numero-orden">Orden #1</p>
-      <p class="nota" id="fecha-orden">26/11/2026 22:00</p>
+    <nav class="ruta-navegacion" aria-label="Ruta de navegación">
+      <a href="../index.html">Inicio</a>
+      <span aria-hidden="true">/</span>
+      <a href="mis-ordenes.html">Mis órdenes</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Orden #1</span>
+    </nav>
 
-      <span class="estado-orden estado-orden-pendiente" id="estado-orden">Pendiente</span>
+    <section class="panel confirmacion" aria-labelledby="titulo-detalle-orden">
+      <h1 id="titulo-detalle-orden">Detalle de tu orden</h1>
+
+      <div class="detalle-orden-cabecera">
+        <p class="orden-numero" id="numero-orden">Orden #1</p>
+        <p class="nota" id="fecha-orden"><time datetime="2026-11-26T22:00">26/11/2026 22:00</time></p>
+        <span class="estado-orden estado-orden-pendiente" id="estado-orden">Pendiente</span>
+      </div>
 
       <h2>Resumen de la compra</h2>
 
-      <div class="confirmacion-detalle" id="detalle-orden">
+      <div class="confirmacion-detalle resumen-orden" id="detalle-orden">
         <div class="resumen-fila">
-          <div class="checkout-articulo">
-            <span>Dune × 2</span>
-            <small>Pasta dura</small>
+          <article class="checkout-articulo">
+            <h3 class="nombre-articulo">Dune</h3>
+            <p><span class="cantidad-articulo">× 2</span> · <span>Pasta dura</span></p>
             <small>Precio unitario: $350.00 MXN</small>
             <a href="#" class="boton boton-primario" hidden>Descargar PDF de demostración</a>
-          </div>
-          <span>$700.00 MXN</span>
+          </article>
+          <span class="importe-linea">$700.00 MXN</span>
         </div>
+
+        <div class="resumen-divisor"></div>
 
         <div class="resumen-fila resumen-total">
           <span>Total de la orden</span>
