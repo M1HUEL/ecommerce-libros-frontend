@@ -13,9 +13,8 @@ import { formatearPrecio } from "../services/CatalogoService.js";
  *  checkout.js — Resumen de la orden desde el carrito guardado
  * ============================================================
  *
- * La confirmación de la orden sigue siendo una simulación:
- * aquí solo se reflejan los artículos y los importes guardados
- * en localStorage para que el resumen coincida con el carrito.
+ * La confirmación envía el carrito local a la API y crea la orden
+ * con la dirección y el método de pago seleccionados.
  */
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -2,12 +2,12 @@ import { formatearPrecio } from "../services/CatalogoService.js";
 
 /**
  * ============================================================
- *  orden-confirmada.js — Comprobante de la última orden local
+ *  orden-confirmada.js — Comprobante de la última orden confirmada
  * ============================================================
  *
- * La orden es una simulación académica: se guardó en localStorage
- * al confirmar el checkout. Esta página solo la muestra; si no
- * existe, deja un mensaje claro en lugar de datos inventados.
+ * El checkout guarda aquí la respuesta real de la API (número,
+ * fecha, estado y total). Si no existe, deja un mensaje claro
+ * en lugar de datos inventados.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
