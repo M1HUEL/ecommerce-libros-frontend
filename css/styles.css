@@ -1885,14 +1885,18 @@ main.contenedor:has(.detalle) {
 }
 
 .checkout-publico .checkout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  display: flex;
+  align-items: flex-start;
   gap: 24px;
-  align-items: start;
 }
 
-.checkout-publico .panel,
+.checkout-publico .panel {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .checkout-publico .resumen {
+  flex: 0 0 340px;
   min-width: 0;
 }
 
@@ -2081,7 +2085,13 @@ main.contenedor:has(.detalle) {
 @media (max-width: 1000px) {
 
   .checkout-publico .checkout {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+  }
+
+  .checkout-publico .panel,
+  .checkout-publico .resumen {
+    flex: 1 1 auto;
+    width: 100%;
   }
 
 }
