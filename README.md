@@ -66,8 +66,6 @@ python -m http.server 5500
 python3 -m http.server 5500
 ```
 
-> **No abrir `index.html` con doble clic (`file://`)**: los módulos ES y las peticiones `fetch` necesitan servirse por HTTP.
-
 ## Credenciales de prueba (cuando sean necesarias)
 
 - **Cliente:** crear una cuenta desde `http://localhost:5500/pages/registro.html` o con `POST /api/auth/registro`.
