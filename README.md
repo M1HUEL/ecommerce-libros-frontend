@@ -68,27 +68,11 @@ python3 -m http.server 5500
 
 > **No abrir `index.html` con doble clic (`file://`)**: los módulos ES y las peticiones `fetch` necesitan servirse por HTTP.
 
-Si se cambia el código JavaScript y el navegador muestra una versión antigua, recargar con **Ctrl+F5**.
-
 ## Credenciales de prueba (cuando sean necesarias)
 
 - **Cliente:** crear una cuenta desde `http://localhost:5500/pages/registro.html` o con `POST /api/auth/registro`.
 - **Inicio de sesión:** `http://localhost:5500/pages/iniciar-sesion.html` → `POST /api/auth/login` con `{ correo, contrasena }`. La respuesta entrega un JWT vigente por 1 hora (`app.jwt.expiration-seconds=3600`).
-- **Panel administrativo:** no se usa en este storefront. Está en `http://localhost:8080/admin/login` y la contraseña inicial se define con `RAUDSKINNA_ADMIN_PASSWORD` en el backend.
-- **Datos de demostración:** se pueden cargar desde el backend activando el perfil `demo`, según su `README.md`.
-
-El navegador guarda en `localStorage` las claves `token`, `user`, `carrito` y `ordenesLocales`. Para probar como otro cliente, cerrar sesión o limpiar esos datos.
-
-## Flujo de demostración sugerido
-
-1. Registrar e iniciar sesión con un cliente.
-2. Explorar el catálogo y usar los filtros de búsqueda, categoría, autor y orden.
-3. Abrir un libro y agregar un formato al carrito.
-4. En `carrito.html`, ir a `checkout.html`.
-5. Registrar una dirección si no hay ninguna; queda seleccionada automáticamente.
-6. Elegir método de pago y confirmar la orden.
-7. Revisar el comprobante y luego `mis-ordenes.html` y el detalle de la orden.
-8. Si el libro tiene formato digital, descargar el PDF de demostración desde el detalle.
+- **Panel administrativo:** no se usa en este storefront. Está en `http://localhost:8080/admin/login`.
 
 ## Tecnologías utilizadas
 
@@ -145,13 +129,3 @@ El navegador guarda en `localStorage` las claves `token`, `user`, `carrito` y `o
     ├── mis-ordenes.html
     └── detalle-orden-cliente.html
 ```
-
-## Solución de problemas
-
-| Síntoma | Causa probable | Acción |
-|---|---|---|
-| Error de CORS en la consola | El frontend se abrió en otro puerto u origen | Usar `http://localhost:5500` o ajustar `app.cors.allowed-origins`. |
-| `Se requiere un token JWT válido` | Sesión vencida o token inválido | Iniciar sesión de nuevo; el frontend cierra la sesión automáticamente en un 401. |
-| No cargan los módulos JS | Se abrió el HTML con `file://` | Servirlo por HTTP con Live Server o Python. |
-| Cambios que no se reflejan | Caché del navegador | Recargar con **Ctrl+F5**. |
-| El checkout no habilita la compra | Falta dirección, pago o hay carrito vacío | Registrar dirección, elegir método de pago y agregar libros. |
