@@ -396,11 +396,7 @@ async function eliminarDireccionSeleccionada() {
     return;
   }
 
-  if (
-    !window.confirm(
-      `¿Eliminar la dirección de ${direccion.nombreDestinatario}?`
-    )
-  ) {
+  if (!(await confirmarEliminacion(direccion))) {
     return;
   }
 
@@ -417,6 +413,52 @@ async function eliminarDireccionSeleccionada() {
     console.error("No se pudo eliminar la dirección:", error);
     mostrarMensaje("error", error.message);
   }
+}
+
+/** Pide confirmación con el modal antes de eliminar una dirección. */
+function confirmarEliminacion(direccion) {
+  const mensaje = `¿Eliminar la dirección de ${
+    direccion.nombreDestinatario || "esta dirección"
+  }? Esta acción no se puede deshacer.`;
+  const modal = document.getElementById("modal-eliminar-direccion");
+
+  if (typeof modal?.showModal !== "function") {
+    return Promise.resolve(window.confirm(mensaje));
+  }
+
+  const texto = document.getElementById("texto-eliminar-direccion");
+  const cancelar = document.getElementById(
+    "cancelar-eliminar-direccion"
+  );
+  const confirmar = document.getElementById(
+    "confirmar-eliminar-direccion"
+  );
+
+  if (texto) {
+    texto.textContent = mensaje;
+  }
+
+  return new Promise((resolver) => {
+    const cerrar = (respuesta) => {
+      confirmar?.removeEventListener("click", aceptar);
+      cancelar?.removeEventListener("click", rechazar);
+      modal.removeEventListener("close", rechazar);
+
+      if (modal.open) {
+        modal.close();
+      }
+
+      resolver(respuesta);
+    };
+
+    const aceptar = () => cerrar(true);
+    const rechazar = () => cerrar(false);
+
+    confirmar?.addEventListener("click", aceptar);
+    cancelar?.addEventListener("click", rechazar);
+    modal.addEventListener("close", rechazar);
+    modal.showModal();
+  });
 }
 
 /** Cambia la etiqueta del botón de guardar del formulario. */
