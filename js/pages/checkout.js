@@ -214,6 +214,9 @@ function poblarDirecciones(select, direcciones) {
     )
   );
 
+  // Deja la primera dirección elegida para que las acciones de
+  // editar/eliminar estén visibles desde el inicio.
+  select.value = sinDirecciones ? "" : String(direcciones[0].id);
   select.disabled = sinDirecciones;
   habilitarConfirmar(!sinDirecciones);
 
