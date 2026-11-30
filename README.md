@@ -56,16 +56,6 @@ Desde la raíz de este repositorio, con Live Server:
 2. Clic derecho sobre `index.html` → **Open with Live Server**.
 3. Abrir `http://localhost:5500/index.html`.
 
-Alternativa con Python 3:
-
-```powershell
-python -m http.server 5500
-```
-
-```bash
-python3 -m http.server 5500
-```
-
 ## Credenciales de prueba (cuando sean necesarias)
 
 - **Cliente:** crear una cuenta desde `http://localhost:5500/pages/registro.html` o con `POST /api/auth/registro`.
