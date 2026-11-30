@@ -5,7 +5,7 @@ Interfaz pública de la librería: catálogo, búsqueda, detalle de libros, carr
 ## Requisitos previos para la instalación
 
 - **Backend en ejecución**: repositorio `ProyectoAplicacionesWeb` con Java 21, MySQL y las variables de entorno indicadas en su propio `README.md`.
-- **Servidor estático** para este repositorio. Se recomienda la extensión **Live Server** de VS Code. También sirve `python -m http.server 5500`.
+- **Servidor estático** para este repositorio. Se recomienda la extensión **Live Server** de VS Code.
 - **Navegador actual** con soporte para módulos ES, `fetch`, `localStorage` y `<dialog>` (Chrome, Edge, Firefox o Safari recientes).
 - No se necesita Node.js ni `npm install`.
 
