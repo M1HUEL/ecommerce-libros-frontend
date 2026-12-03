@@ -432,3 +432,81 @@ export function formatearFecha(fecha) {
 
   return `${dia}/${mes}/${date.getFullYear()} ${horas}:${minutos}`;
 }
+
+/**
+ * Artículo comprado dentro del detalle de una orden.
+ *
+ * @param {object} detalle Artículo devuelto por la API.
+ * @param {{alDescargar?: Function}} opciones Acción del enlace de descarga.
+ * @returns {HTMLDivElement}
+ */
+export function plantillaArticuloOrden(detalle, opciones = {}) {
+  const fila = crearElemento("div", "resumen-fila");
+  const articulo = crearElemento("article", "checkout-articulo");
+
+  articulo.append(
+    crearElemento("h3", "nombre-articulo", detalle.titulo ?? "Libro"),
+    plantillaDescripcionArticulo(
+      detalle.cantidad,
+      nombreFormato(detalle.formato)
+    ),
+    crearElemento(
+      "small",
+      "",
+      `Precio unitario: ${formatearPrecio(detalle.precioUnitario)}`
+    )
+  );
+
+  if (String(detalle.formato ?? "").toUpperCase() === "DIGITAL") {
+    const enlace = crearElemento(
+      "a",
+      "boton boton-primario",
+      "Descargar PDF de demostración"
+    );
+
+    enlace.href = "#";
+    enlace.addEventListener("click", (evento) => {
+      evento.preventDefault();
+      opciones.alDescargar?.(enlace, detalle.formatoLibroId);
+    });
+
+    articulo.append(enlace);
+  }
+
+  fila.append(
+    articulo,
+    crearElemento("span", "importe-linea", formatearPrecio(detalle.subtotal))
+  );
+
+  return fila;
+}
+
+/** Cantidad y formato en una sola línea. */
+function plantillaDescripcionArticulo(cantidad, formato) {
+  const parrafo = crearElemento("p");
+  const etiqueta = crearElemento(
+    "span",
+    "cantidad-articulo",
+    `× ${cantidad ?? 0}`
+  );
+
+  parrafo.append(
+    etiqueta,
+    document.createTextNode(" · "),
+    document.createTextNode(formato ?? "")
+  );
+
+  return parrafo;
+}
+
+/** Fila final con el total de la orden. */
+export function plantillaTotalOrden(total) {
+  const fila = crearElemento("div", "resumen-fila resumen-total");
+
+  fila.append(
+    crearElemento("span", "", "Total de la orden"),
+    crearElemento("span", "importe-linea", formatearPrecio(total))
+  );
+
+  return fila;
+}
