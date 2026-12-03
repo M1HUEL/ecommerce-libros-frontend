@@ -273,3 +273,162 @@ function crearFormularioFormato(formatoId) {
   formulario.append(oculto, etiqueta, boton);
   return formulario;
 }
+
+/**
+ * Fila del historial de órdenes del cliente.
+ *
+ * @param {object} orden Orden devuelta por /api/ordenes.
+ * @returns {HTMLTableRowElement}
+ */
+export function plantillaFilaOrden(orden) {
+  const fila = crearElemento("tr");
+
+  fila.append(
+    crearCeldaTexto("orden-id", `#${orden.ordenId ?? ""}`),
+    crearCeldaFecha(orden.fecha),
+    crearCeldaProductos(orden.detalles),
+    crearCeldaEstado(orden.estado),
+    crearCeldaTexto("importe-orden", formatearPrecio(orden.total)),
+    crearCeldaDetalle(orden.ordenId)
+  );
+
+  return fila;
+}
+
+/** Celda con texto simple. */
+function crearCeldaTexto(clase, texto) {
+  const celda = crearElemento("td", clase);
+  celda.textContent = texto;
+  return celda;
+}
+
+/** Celda con la fecha formateada y su atributo datetime. */
+function crearCeldaFecha(fecha) {
+  const celda = crearElemento("td");
+  const tiempo = crearElemento("time", "fecha-orden", formatearFecha(fecha));
+
+  if (fecha) {
+    tiempo.dateTime = fecha;
+  }
+
+  celda.append(tiempo);
+  return celda;
+}
+
+/** Celda con los títulos y cantidades de la orden. */
+function crearCeldaProductos(detalles) {
+  const celda = crearElemento("td");
+  const productos = (Array.isArray(detalles) ? detalles : []).map(
+    crearProductoOrden
+  );
+
+  celda.append(
+    ...(productos.length
+      ? productos
+      : [crearElemento("small", "", "Sin artículos")])
+  );
+
+  return celda;
+}
+
+/** Bloque pequeño con un artículo del historial. */
+function crearProductoOrden(detalle) {
+  const contenedor = crearElemento("div", "historial-producto");
+  const parrafo = crearElemento("p");
+  const nombre = crearElemento(
+    "span",
+    "nombre-producto",
+    detalle.titulo ?? "Libro"
+  );
+  const cantidad = crearElemento(
+    "span",
+    "cantidad-producto",
+    `× ${detalle.cantidad ?? 0}`
+  );
+
+  parrafo.append(nombre, document.createTextNode(" "), cantidad);
+  contenedor.append(
+    parrafo,
+    crearElemento("small", "", nombreFormato(detalle.formato))
+  );
+
+  return contenedor;
+}
+
+/** Celda con la etiqueta de estado y el color correspondiente. */
+function crearCeldaEstado(estado) {
+  const celda = crearElemento("td");
+  celda.append(plantillaEstadoOrden(estado));
+  return celda;
+}
+
+/** Celda con el enlace al detalle de la orden. */
+function crearCeldaDetalle(id) {
+  const celda = crearElemento("td");
+  const enlace = crearElemento("a", "enlace-detalle");
+
+  enlace.href = `detalle-orden-cliente.html?ordenId=${encodeURIComponent(
+    id ?? ""
+  )}`;
+  enlace.append(
+    document.createTextNode("Ver detalle "),
+    crearElemento("span", "", "→")
+  );
+  enlace.lastElementChild.setAttribute("aria-hidden", "true");
+  celda.append(enlace);
+  return celda;
+}
+
+/** Etiqueta visual del estado de una orden. */
+export function plantillaEstadoOrden(estado) {
+  const etiqueta = crearElemento("span", "estado-orden", textoEstado(estado));
+  etiqueta.classList.add(claseEstado(estado));
+  return etiqueta;
+}
+
+/** Texto legible del estado devuelto por la API. */
+export function textoEstado(estado) {
+  const texto = String(estado ?? "PENDIENTE")
+    .toLowerCase()
+    .replaceAll("_", " ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+/** Clase CSS del estado devuelto por la API. */
+export function claseEstado(estado) {
+  const nombre = String(estado ?? "").toLowerCase();
+
+  if (nombre.includes("cancelad")) {
+    return "estado-orden-cancelado";
+  }
+  if (nombre.includes("entregad") || nombre.includes("pagad")) {
+    return "estado-orden-entregado";
+  }
+  if (nombre.includes("enviad")) {
+    return "estado-orden-enviado";
+  }
+  if (nombre.includes("procesand")) {
+    return "estado-orden-procesando";
+  }
+  return "estado-orden-pendiente";
+}
+
+/** Formatea una fecha ISO como dd/mm/aaaa hh:mm. */
+export function formatearFecha(fecha) {
+  if (!fecha) {
+    return "—";
+  }
+
+  const date = new Date(fecha);
+
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+
+  const dia = String(date.getDate()).padStart(2, "0");
+  const mes = String(date.getMonth() + 1).padStart(2, "0");
+  const horas = String(date.getHours()).padStart(2, "0");
+  const minutos = String(date.getMinutes()).padStart(2, "0");
+
+  return `${dia}/${mes}/${date.getFullYear()} ${horas}:${minutos}`;
+}
