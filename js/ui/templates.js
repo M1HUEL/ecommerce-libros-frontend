@@ -1,0 +1,99 @@
+/**
+ * ============================================================
+ *  templates.js — Marcado reutilizable del storefront
+ * ============================================================
+ *
+ * Concentra en un solo archivo el HTML que se repite en varias
+ * vistas: tarjetas de libro, artículos del carrito, filas del
+ * historial y resúmenes de orden.
+ *
+ * Cada plantilla devuelve nodos del DOM y asigna los datos con
+ * textContent, así el texto que llega de la API nunca se
+ * interpreta como HTML.
+ */
+
+import { formatearPrecio, urlImagen } from "../services/CatalogoService.js";
+
+/** Crea un elemento con clase y texto opcionales. */
+export function crearElemento(etiqueta, clase = "", texto = null) {
+  const elemento = document.createElement(etiqueta);
+
+  if (clase) {
+    elemento.className = clase;
+  }
+
+  if (texto != null) {
+    elemento.textContent = texto;
+  }
+
+  return elemento;
+}
+
+/** Asigna texto a un elemento por identificador, si existe. */
+export function asignarTexto(id, valor) {
+  const elemento = document.getElementById(id);
+
+  if (elemento) {
+    elemento.textContent = valor;
+  }
+}
+
+/** Crea una <option> sin interpolar HTML. */
+export function crearOpcion(valor, texto) {
+  const opcion = document.createElement("option");
+  opcion.value = valor == null ? "" : String(valor);
+  opcion.textContent = texto;
+  return opcion;
+}
+
+/**
+ * Tarjeta de un libro del catálogo.
+ *
+ * @param {object} entrada Elemento de LibroCatalogoDTO.
+ * @param {{rutaDetalle: string, portadaFallback?: string}} opciones
+ * @returns {HTMLLIElement}
+ */
+export function plantillaLibro(entrada, opciones) {
+  const libro = entrada.libro ?? {};
+  const item = crearElemento("li", "libro");
+
+  if (!entrada.disponible) {
+    item.classList.add("libro-agotado");
+  }
+
+  const portada = crearElemento("div", "portada");
+  const imagen = crearElemento("img");
+
+  imagen.src = urlImagen(libro.portadaUrl, opciones.portadaFallback ?? "");
+  imagen.alt = `Portada de ${libro.titulo ?? "libro"}`;
+  imagen.loading = "lazy";
+  portada.append(imagen);
+
+  const informacion = crearElemento("div", "informacion-comercial");
+  const precio = crearElemento("p", "precio");
+
+  if (entrada.precioDesde != null) {
+    precio.append("Desde ");
+    precio.append(
+      crearElemento("strong", "", formatearPrecio(entrada.precioDesde))
+    );
+  } else {
+    precio.textContent = "Sin presentaciones disponibles";
+  }
+
+  informacion.append(precio);
+
+  const enlace = crearElemento("a", "boton boton-primario", "Ver detalle");
+  enlace.href = `${opciones.rutaDetalle}${libro.id ?? ""}`;
+
+  item.append(
+    portada,
+    crearElemento("h3", "", libro.titulo ?? ""),
+    crearElemento("p", "autor", (libro.autores ?? []).join(", ")),
+    crearElemento("p", "etiqueta-categoria", libro.categoria ?? ""),
+    informacion,
+    enlace
+  );
+
+  return item;
+}
