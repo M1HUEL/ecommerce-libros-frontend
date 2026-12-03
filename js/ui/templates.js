@@ -510,3 +510,66 @@ export function plantillaTotalOrden(total) {
 
   return fila;
 }
+
+/** Artículo del resumen del checkout. */
+export function plantillaArticuloCheckout(item) {
+  const fila = crearElemento("div", "resumen-fila");
+  const descripcion = crearElemento("div", "checkout-articulo");
+
+  descripcion.append(
+    crearElemento("span", "", `${item.titulo} × ${item.cantidad}`),
+    crearElemento("small", "", item.formato),
+    crearElemento(
+      "small",
+      "",
+      `Precio unitario: ${formatearPrecio(item.precioUnitario)}`
+    )
+  );
+
+  fila.append(
+    descripcion,
+    crearElemento(
+      "span",
+      "",
+      formatearPrecio(item.precioUnitario * item.cantidad)
+    )
+  );
+
+  return fila;
+}
+
+/** Artículo del comprobante de la orden confirmada. */
+export function plantillaArticuloComprobante(item) {
+  const fila = crearElemento("div", "resumen-fila");
+  const descripcion = crearElemento("article", "checkout-articulo");
+
+  descripcion.append(
+    crearElemento("h3", "nombre-articulo", item.titulo ?? "Libro"),
+    plantillaDescripcionArticulo(item.cantidad, item.formato),
+    crearElemento(
+      "small",
+      "",
+      `Precio unitario: ${formatearPrecio(item.precioUnitario)}`
+    )
+  );
+
+  fila.append(
+    descripcion,
+    crearElemento(
+      "span",
+      "importe-linea",
+      formatearPrecio(item.precioUnitario * item.cantidad)
+    )
+  );
+
+  return fila;
+}
+
+/** Fila final con el total pagado en el comprobante. */
+export function plantillaTotalComprobante(total) {
+  return crearElemento(
+    "div",
+    "resumen-fila resumen-total",
+    `Total: ${formatearPrecio(total ?? 0)}`
+  );
+}

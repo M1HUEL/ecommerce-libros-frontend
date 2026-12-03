@@ -1,4 +1,12 @@
-import { formatearPrecio } from "../services/CatalogoService.js";
+import {
+  asignarTexto,
+  claseEstado,
+  crearElemento,
+  formatearFecha,
+  plantillaArticuloComprobante,
+  plantillaTotalComprobante,
+  textoEstado,
+} from "../ui/templates.js";
 
 /**
  * ============================================================
@@ -39,10 +47,10 @@ document.addEventListener("DOMContentLoaded", () => {
   configurarEnlaceDetalle(orden.ordenId ?? orden.id);
 
   const filas = (Array.isArray(orden.items) ? orden.items : []).map(
-    crearArticulo
+    plantillaArticuloComprobante
   );
 
-  filas.push(crearTotal(orden.total));
+  filas.push(plantillaTotalComprobante(orden.total));
   contenedor.replaceChildren(...filas);
 });
 
@@ -81,20 +89,14 @@ function asignarFecha(iso) {
     return;
   }
 
-  const fecha = new Date(iso);
+  const texto = formatearFecha(iso);
 
-  if (Number.isNaN(fecha.getTime())) {
+  if (texto === "—") {
     elemento.textContent = "Fecha no disponible";
     return;
   }
 
-  elemento.replaceChildren(
-    crearElemento(
-      "time",
-      "",
-      nuevaFecha(fecha)
-    )
-  );
+  elemento.replaceChildren(crearElemento("time", "", texto));
   elemento.firstElementChild.dateTime = iso;
 }
 
@@ -106,115 +108,7 @@ function asignarEstado(estado) {
     return;
   }
 
-  const nombre = String(estado).toLowerCase();
   elemento.className = "estado-orden";
-
-  if (nombre.includes("cancelad")) {
-    elemento.classList.add("estado-orden-cancelado");
-  } else if (
-    nombre.includes("entregad") ||
-    nombre.includes("pagad")
-  ) {
-    elemento.classList.add("estado-orden-entregado");
-  } else if (nombre.includes("enviad")) {
-    elemento.classList.add("estado-orden-enviado");
-  } else if (nombre.includes("procesand")) {
-    elemento.classList.add("estado-orden-procesando");
-  } else {
-    elemento.classList.add("estado-orden-pendiente");
-  }
-
-  elemento.textContent = estado
-    .toLowerCase()
-    .replaceAll("_", " ")
-    .replace(/^\w/, (letra) => letra.toUpperCase());
-}
-
-/** Formatea la fecha como dd/mm/aaaa hh:mm. */
-function nuevaFecha(fecha) {
-  const dia = String(fecha.getDate()).padStart(2, "0");
-  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-  const anio = fecha.getFullYear();
-  const horas = String(fecha.getHours()).padStart(2, "0");
-  const minutos = String(fecha.getMinutes()).padStart(2, "0");
-
-  return `${dia}/${mes}/${anio} ${horas}:${minutos}`;
-}
-
-/** Crea una fila con el artículo comprado y su importe. */
-function crearArticulo(item) {
-  const fila = crearElemento("div", "resumen-fila");
-  const descripcion = crearElemento("article", "checkout-articulo");
-
-  descripcion.append(
-    crearElemento("h3", "nombre-articulo", item.titulo ?? "Libro"),
-    crearDescripcion(item),
-    crearElemento(
-      "small",
-      "",
-      `Precio unitario: ${formatearPrecio(item.precioUnitario)}`
-    )
-  );
-
-  fila.append(
-    descripcion,
-    crearElemento(
-      "span",
-      "importe-linea",
-      formatearPrecio(item.precioUnitario * item.cantidad)
-    )
-  );
-
-  return fila;
-}
-
-/** Cantidad y formato en una sola línea. */
-function crearDescripcion(item) {
-  const parrafo = crearElemento("p");
-  const cantidad = crearElemento(
-    "span",
-    "cantidad-articulo",
-    `× ${item.cantidad}`
-  );
-
-  parrafo.append(
-    cantidad,
-    document.createTextNode(" · "),
-    document.createTextNode(item.formato ?? "")
-  );
-
-  return parrafo;
-}
-
-/** Fila final con el total pagado. */
-function crearTotal(total) {
-  return crearElemento(
-    "div",
-    "resumen-fila resumen-total",
-    `Total: ${formatearPrecio(total ?? 0)}`
-  );
-}
-
-/** Crea un elemento con clase y texto opcionales. */
-function crearElemento(etiqueta, clase = "", texto = null) {
-  const elemento = document.createElement(etiqueta);
-
-  if (clase) {
-    elemento.className = clase;
-  }
-
-  if (texto != null) {
-    elemento.textContent = texto;
-  }
-
-  return elemento;
-}
-
-/** Asigna texto a un elemento por identificador, si existe. */
-function asignarTexto(id, valor) {
-  const elemento = document.getElementById(id);
-
-  if (elemento) {
-    elemento.textContent = valor;
-  }
+  elemento.classList.add(claseEstado(estado));
+  elemento.textContent = textoEstado(estado);
 }

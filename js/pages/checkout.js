@@ -9,6 +9,12 @@ import {
 import { formatearPrecio } from "../services/CatalogoService.js";
 import { crearCargando } from "../ui/cargando.js";
 import {
+  asignarTexto,
+  crearElemento,
+  crearOpcion,
+  plantillaArticuloCheckout,
+} from "../ui/templates.js";
+import {
   listarDirecciones,
   guardarDireccion as guardarDireccionApi,
   eliminarDireccion as eliminarDireccionApi,
@@ -497,7 +503,7 @@ function renderizar() {
   const items = CarritoService.obtener();
   const { subtotal, total } = CarritoService.calcularTotales();
 
-  destino.replaceChildren(...items.map(crearArticulo));
+  destino.replaceChildren(...items.map(plantillaArticuloCheckout));
 
   asignarTexto("subtotal-checkout", formatearPrecio(subtotal));
   asignarTexto("total-checkout", formatearPrecio(total));
@@ -511,68 +517,5 @@ function renderizar() {
 
   if (nota) {
     nota.hidden = items.length > 0;
-  }
-}
-
-/** Crea una fila de artículo en el resumen. */
-function crearArticulo(item) {
-  const fila = crearElemento("div", "resumen-fila");
-  const descripcion = crearElemento("div", "checkout-articulo");
-
-  descripcion.append(
-    crearElemento(
-      "span",
-      "",
-      `${item.titulo} × ${item.cantidad}`
-    ),
-    crearElemento("small", "", item.formato),
-    crearElemento(
-      "small",
-      "",
-      `Precio unitario: ${formatearPrecio(item.precioUnitario)}`
-    )
-  );
-
-  fila.append(
-    descripcion,
-    crearElemento(
-      "span",
-      "",
-      formatearPrecio(item.precioUnitario * item.cantidad)
-    )
-  );
-
-  return fila;
-}
-
-/** Crea un elemento con clase y texto opcionales. */
-function crearElemento(etiqueta, clase = "", texto = null) {
-  const elemento = document.createElement(etiqueta);
-
-  if (clase) {
-    elemento.className = clase;
-  }
-
-  if (texto != null) {
-    elemento.textContent = texto;
-  }
-
-  return elemento;
-}
-
-/** Crea una <option> sin interpolar HTML. */
-function crearOpcion(valor, texto) {
-  const opcion = document.createElement("option");
-  opcion.value = valor == null ? "" : String(valor);
-  opcion.textContent = texto;
-  return opcion;
-}
-
-/** Asigna texto a un elemento por identificador, si existe. */
-function asignarTexto(id, valor) {
-  const elemento = document.getElementById(id);
-
-  if (elemento) {
-    elemento.textContent = valor;
   }
 }
