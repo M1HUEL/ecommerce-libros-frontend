@@ -10,7 +10,6 @@ import { formatearPrecio } from "../services/CatalogoService.js";
 import { crearCargando } from "../ui/cargando.js";
 import {
   asignarTexto,
-  crearElemento,
   crearOpcion,
   plantillaArticuloCheckout,
 } from "../ui/templates.js";
