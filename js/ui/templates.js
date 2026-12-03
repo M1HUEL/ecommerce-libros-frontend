@@ -338,17 +338,12 @@ function crearCeldaEstado(estado) {
 
 /** Celda con el enlace al detalle de la orden. */
 function crearCeldaDetalle(id) {
-  const celda = crearElemento("td");
-  const enlace = crearElemento("a", "enlace-detalle");
+  const celda = crearElemento("td", "acciones-tabla");
+  const enlace = crearElemento("a", "boton boton-claro", "Ver detalle");
 
   enlace.href = `detalle-orden-cliente.html?ordenId=${encodeURIComponent(
     id ?? ""
   )}`;
-  enlace.append(
-    document.createTextNode("Ver detalle "),
-    crearElemento("span", "", "→")
-  );
-  enlace.lastElementChild.setAttribute("aria-hidden", "true");
   celda.append(enlace);
   return celda;
 }

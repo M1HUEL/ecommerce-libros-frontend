@@ -1158,14 +1158,6 @@ h3 {
   text-transform: uppercase;
   color: var(--color-primario);
 }
-.tabla .enlace-detalle {
-  color: var(--color-primario);
-  font-weight: 500;
-}
-.tabla .enlace-detalle:hover {
-  color: var(--color-acento);
-  text-decoration: underline;
-}
 
 .sr-only {
   position: absolute;
@@ -2351,11 +2343,8 @@ main.contenedor:has(.detalle) {
   font-size: 0.75rem;
 }
 
-.historial-ordenes .enlace-detalle {
+.historial-ordenes .acciones-tabla .boton {
   white-space: nowrap;
-}
-.historial-ordenes .enlace-detalle span {
-  margin-left: 4px;
 }
 
 
