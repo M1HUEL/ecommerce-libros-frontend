@@ -97,3 +97,96 @@ export function plantillaLibro(entrada, opciones) {
 
   return item;
 }
+
+/**
+ * Artículo del carrito guardado en localStorage.
+ *
+ * @param {object} item Artículo con título, formato, precio y portada.
+ * @returns {HTMLLIElement}
+ */
+export function plantillaItemCarrito(item) {
+  const id = item.formatoLibroId;
+  const articulo = crearElemento("li", "item-carrito");
+  articulo.dataset.formatoId = String(id);
+
+  const portada = crearElemento("div", "portada");
+  const imagen = crearElemento("img");
+
+  imagen.src = urlImagen(item.portadaUrl, "../assets/portadas/raudskinna.png");
+  imagen.alt = `Portada de ${item.titulo}`;
+  portada.append(imagen);
+
+  const detalle = crearElemento("div", "detalle-item");
+  detalle.append(
+    crearElemento("h3", "", item.titulo),
+    crearElemento("p", "etiqueta-formato", item.formato),
+    crearPrecioUnitario(item.precioUnitario),
+    crearFormularioCantidad(item),
+    crearSubtotal(item)
+  );
+
+  const eliminar = crearElemento("form", "accion-eliminar");
+  eliminar.setAttribute("action", "#");
+  eliminar.setAttribute("method", "post");
+
+  const botonEliminar = crearElemento(
+    "button",
+    "boton boton-claro boton-eliminar",
+    "Eliminar"
+  );
+  botonEliminar.type = "submit";
+  botonEliminar.setAttribute(
+    "aria-label",
+    `Eliminar ${item.titulo}, ${item.formato}, del carrito`
+  );
+  eliminar.append(botonEliminar);
+
+  articulo.append(portada, detalle, eliminar);
+  return articulo;
+}
+
+/** Precio de una unidad del formato. */
+function crearPrecioUnitario(precio) {
+  const contenedor = crearElemento("p", "precio-unitario");
+  const fuerte = crearElemento("strong", "", formatearPrecio(precio));
+  contenedor.append(fuerte, document.createTextNode(" por ejemplar"));
+  return contenedor;
+}
+
+/** Control de cantidad con su etiqueta asociada. */
+function crearFormularioCantidad(item) {
+  const id = item.formatoLibroId;
+  const formulario = crearElemento("form", "cantidad");
+  formulario.setAttribute("action", "#");
+  formulario.setAttribute("method", "post");
+
+  const etiqueta = crearElemento("label", "", "Cantidad");
+  etiqueta.htmlFor = `cantidad-${id}`;
+
+  const input = crearElemento("input", "campo cantidad-input");
+  input.id = `cantidad-${id}`;
+  input.type = "number";
+  input.name = "cantidad";
+  input.value = String(item.cantidad);
+  input.min = "1";
+  input.step = "1";
+  input.required = true;
+
+  const boton = crearElemento("button", "boton boton-claro", "Actualizar");
+  boton.type = "submit";
+
+  formulario.append(etiqueta, input, boton);
+  return formulario;
+}
+
+/** Importe de la línea, calculado con la cantidad actual. */
+function crearSubtotal(item) {
+  const contenedor = crearElemento("p", "subtotal-item");
+  const fuerte = crearElemento(
+    "strong",
+    "",
+    formatearPrecio(item.precioUnitario * item.cantidad)
+  );
+  contenedor.append(document.createTextNode("Subtotal: "), fuerte);
+  return contenedor;
+}
