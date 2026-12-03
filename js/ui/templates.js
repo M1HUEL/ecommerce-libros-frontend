@@ -24,16 +24,6 @@ import {
   textoEstado,
 } from "../utilidades.js";
 
-// Reexport temporal para no romper las páginas mientras migran.
-export {
-  asignarTexto,
-  claseEstado,
-  crearElemento,
-  crearOpcion,
-  formatearFecha,
-  textoEstado,
-} from "../utilidades.js";
-
 /**
  * Tarjeta de un libro del catálogo.
  *

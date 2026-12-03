@@ -4,11 +4,8 @@ import {
   nombreFormato,
   urlImagen,
 } from "../services/CatalogoService.js";
-import {
-  asignarTexto,
-  crearElemento,
-  plantillaFormatoLibro,
-} from "../ui/templates.js";
+import { asignarTexto, crearElemento } from "../utilidades.js";
+import { plantillaFormatoLibro } from "../ui/templates.js";
 
 /**
  * ============================================================

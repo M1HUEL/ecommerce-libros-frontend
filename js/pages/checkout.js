@@ -8,11 +8,8 @@ import {
 } from "../services/CheckoutService.js";
 import { formatearPrecio } from "../services/CatalogoService.js";
 import { crearCargando } from "../ui/cargando.js";
-import {
-  asignarTexto,
-  crearOpcion,
-  plantillaArticuloCheckout,
-} from "../ui/templates.js";
+import { asignarTexto, crearOpcion } from "../utilidades.js";
+import { plantillaArticuloCheckout } from "../ui/templates.js";
 import {
   listarDirecciones,
   guardarDireccion as guardarDireccionApi,

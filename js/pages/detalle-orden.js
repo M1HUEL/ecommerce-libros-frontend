@@ -4,9 +4,11 @@ import {
   claseEstado,
   crearElemento,
   formatearFecha,
+  textoEstado,
+} from "../utilidades.js";
+import {
   plantillaArticuloOrden,
   plantillaTotalOrden,
-  textoEstado,
 } from "../ui/templates.js";
 
 /**

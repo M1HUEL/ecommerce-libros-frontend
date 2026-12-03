@@ -3,9 +3,11 @@ import {
   claseEstado,
   crearElemento,
   formatearFecha,
+  textoEstado,
+} from "../utilidades.js";
+import {
   plantillaArticuloComprobante,
   plantillaTotalComprobante,
-  textoEstado,
 } from "../ui/templates.js";
 
 /**
