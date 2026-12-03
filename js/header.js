@@ -30,6 +30,22 @@ document.addEventListener("DOMContentLoaded", () => {
     ingresar.hidden = autenticado;
     cerrarSesion.hidden = !autenticado;
 
+    // El acceso al perfil solo existe mientras haya una sesión vigente.
+    if (autenticado) {
+      const enPages = window.location.pathname.includes("/pages/");
+      const perfil = document.createElement("a");
+
+      perfil.className = "boton boton-claro accion-perfil";
+      perfil.textContent = "Perfil";
+      perfil.href = enPages ? "mi-perfil.html" : "pages/mi-perfil.html";
+
+      if (window.location.pathname.endsWith("/mi-perfil.html")) {
+        perfil.setAttribute("aria-current", "page");
+      }
+
+      cerrarSesion.before(perfil);
+    }
+
     cerrarSesion.addEventListener("click", () => {
       AuthService.logout();
       window.location.href =

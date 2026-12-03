@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi perfil · Librería Raudskinna</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+
+<body>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="logo" href="../index.html">
+        <img src="../assets/logo.png" alt="Librería Raudskinna" />
+      </a>
+      <nav id="menu-principal" class="menu-principal" aria-label="Principal">
+        <ul class="menu">
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="catalogo.html">Catálogo</a></li>
+          <li><a href="mis-ordenes.html">Mis órdenes</a></li>
+        </ul>
+      </nav>
+      <div class="acciones-encabezado">
+        <a class="boton boton-primario accion-ingresar" href="iniciar-sesion.html">Iniciar sesión</a>
+        <button class="boton boton-primario accion-cerrar" type="button" hidden>Cerrar sesión</button>
+        <a class="boton boton-claro boton-carrito" href="carrito.html" aria-label="Carrito">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5"></circle>
+            <circle cx="18" cy="20" r="1.5"></circle>
+            <path d="M2 3h2.5l2.2 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 7H6"></path>
+          </svg>
+          <span>Carrito</span>
+        </a>
+        <button class="menu-hamburguesa" type="button" aria-label="Abrir menú" aria-controls="menu-principal" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor perfil-contenedor">
+    <div class="encabezado-pagina">
+      <h1>Mi perfil</h1>
+      <p>Administra tus datos de contacto y la contraseña de tu cuenta.</p>
+    </div>
+
+    <section class="panel perfil-panel" aria-labelledby="titulo-datos">
+      <h2 id="titulo-datos">Datos personales</h2>
+      <p class="perfil-ayuda">
+        El correo electrónico identifica tu cuenta y no puede modificarse.
+      </p>
+
+      <p class="formulario-error" id="mensaje-datos" role="alert" hidden></p>
+
+      <form class="formulario" id="form-perfil" action="#" method="post" novalidate>
+        <label for="nombre">Nombre completo</label>
+        <input
+          class="campo campo-formulario"
+          id="nombre"
+          name="nombre"
+          type="text"
+          autocomplete="name"
+          aria-describedby="nombre-error"
+          required
+        />
+        <p class="error-campo" id="nombre-error" role="alert" hidden></p>
+
+        <label for="correo">Correo electrónico</label>
+        <input
+          class="campo campo-formulario"
+          id="correo"
+          name="correo"
+          type="email"
+          autocomplete="email"
+          readonly
+          aria-readonly="true"
+        />
+
+        <label for="telefono">Teléfono de contacto</label>
+        <input
+          class="campo campo-formulario"
+          id="telefono"
+          name="telefono"
+          type="tel"
+          placeholder="10 dígitos"
+          autocomplete="tel-national"
+          inputmode="numeric"
+          pattern="[0-9]{10}"
+          minlength="10"
+          maxlength="10"
+          aria-describedby="telefono-error"
+          required
+        />
+        <p class="error-campo" id="telefono-error" role="alert" hidden></p>
+
+        <button class="boton boton-primario" type="submit" id="boton-perfil">
+          Guardar cambios
+        </button>
+      </form>
+    </section>
+
+    <section class="panel perfil-panel" aria-labelledby="titulo-contrasena">
+      <h2 id="titulo-contrasena">Cambiar contraseña</h2>
+      <p class="perfil-ayuda">
+        La nueva contraseña debe tener al menos 8 caracteres.
+      </p>
+
+      <p class="formulario-error" id="mensaje-contrasena" role="alert" hidden></p>
+
+      <form class="formulario" id="form-contrasena" action="#" method="post" novalidate>
+        <label for="contrasena-actual">Contraseña actual</label>
+        <div class="campo-contrasena">
+          <input
+            class="campo campo-formulario"
+            id="contrasena-actual"
+            name="contrasena-actual"
+            type="password"
+            autocomplete="current-password"
+            aria-describedby="contrasena-actual-error"
+            required
+          />
+          <button
+            class="boton-ver-contrasena"
+            type="button"
+            data-ver-contrasena="contrasena-actual"
+            aria-label="Mostrar contraseña"
+            aria-pressed="false"
+          >Mostrar</button>
+        </div>
+        <p class="error-campo" id="contrasena-actual-error" role="alert" hidden></p>
+
+        <label for="contrasena-nueva">Nueva contraseña</label>
+        <div class="campo-contrasena">
+          <input
+            class="campo campo-formulario"
+            id="contrasena-nueva"
+            name="contrasena-nueva"
+            type="password"
+            placeholder="Mínimo 8 caracteres"
+            minlength="8"
+            autocomplete="new-password"
+            aria-describedby="contrasena-nueva-error"
+            required
+          />
+          <button
+            class="boton-ver-contrasena"
+            type="button"
+            data-ver-contrasena="contrasena-nueva"
+            aria-label="Mostrar contraseña"
+            aria-pressed="false"
+          >Mostrar</button>
+        </div>
+        <p class="error-campo" id="contrasena-nueva-error" role="alert" hidden></p>
+
+        <label for="confirmar-contrasena">Confirmar nueva contraseña</label>
+        <div class="campo-contrasena">
+          <input
+            class="campo campo-formulario"
+            id="confirmar-contrasena"
+            name="confirmar-contrasena"
+            type="password"
+            placeholder="Repite la nueva contraseña"
+            autocomplete="new-password"
+            aria-describedby="confirmar-contrasena-error"
+            required
+          />
+          <button
+            class="boton-ver-contrasena"
+            type="button"
+            data-ver-contrasena="confirmar-contrasena"
+            aria-label="Mostrar contraseña"
+            aria-pressed="false"
+          >Mostrar</button>
+        </div>
+        <p class="error-campo" id="confirmar-contrasena-error" role="alert" hidden></p>
+
+        <button class="boton boton-primario" type="submit" id="boton-contrasena">
+          Cambiar contraseña
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <span>Librería Raudskinna</span>
+      <nav aria-label="Pie de página">
+        <a href="../index.html">Inicio</a> ·
+        <a href="catalogo.html">Catálogo</a> ·
+        <a href="carrito.html">Carrito</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/pages/mi-perfil.js"></script>
+  <script type="module" src="../js/header.js"></script>
+  <script type="module" src="../js/ver-contrasena.js"></script>
+</body>
+</html>

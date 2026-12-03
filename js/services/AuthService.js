@@ -90,6 +90,59 @@ class AuthService {
   }
 
   /**
+   * Obtiene los datos del perfil del cliente autenticado.
+   *
+   * @returns {Promise<Object>} Datos públicos de la cuenta.
+   */
+  static async obtenerPerfil() {
+    return this.peticionAutenticada(
+      "/perfil",
+      { method: "GET" },
+      "No se pudo cargar tu perfil."
+    );
+  }
+
+  /**
+   * Actualiza el nombre y el teléfono del cliente autenticado.
+   *
+   * @param {Object} datos { nombre, telefono }
+   * @returns {Promise<Object>} Perfil actualizado.
+   */
+  static async actualizarPerfil(datos) {
+    return this.peticionAutenticada(
+      "/perfil",
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(datos),
+      },
+      "No se pudo actualizar tu perfil."
+    );
+  }
+
+  /**
+   * Cambia la contraseña del cliente autenticado.
+   *
+   * @param {Object} datos { contrasenaActual, contrasenaNueva }
+   * @returns {Promise<void>}
+   */
+  static async cambiarContrasena(datos) {
+    await this.peticionAutenticada(
+      "/perfil/contrasena",
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(datos),
+      },
+      "No se pudo cambiar la contraseña."
+    );
+  }
+
+  /**
    * Ejecuta una petición que requiere sesión. El token se agrega de
    * forma centralizada en peticion().
    *
