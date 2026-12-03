@@ -235,8 +235,10 @@ h3 {
   gap: 10px;
 }
 .estado-lista {
+  padding: 20px 14px;
   color: var(--color-secundario);
-  margin-top: 12px;
+  font-style: italic;
+  text-align: center;
 }
 .hero-tarjeta {
   background: var(--color-secundario);
