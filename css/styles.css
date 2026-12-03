@@ -526,7 +526,18 @@ h3 {
 }
 
 .encabezado-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
   margin-top: 40px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--color-borde);
+}
+.encabezado-pagina-texto {
+  flex: 1 1 420px;
+  min-width: 0;
 }
 .encabezado-pagina h1 {
   font-size: 2.4rem;
@@ -534,6 +545,11 @@ h3 {
 }
 .encabezado-pagina p {
   color: var(--color-secundario);
+  max-width: 78ch;
+}
+.encabezado-pagina .acciones {
+  flex: 0 0 auto;
+  align-self: flex-end;
 }
 
 .filtros {
