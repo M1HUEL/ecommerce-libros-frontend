@@ -257,32 +257,49 @@ h3 {
 }
 
 .boton {
-  display: inline-block;
-  font: 500 0.875rem var(--fuente-sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  font: 600 0.875rem/1 var(--fuente-sans);
   padding: 10px 18px;
   border-radius: 8px;
   border: 1px solid transparent;
   cursor: pointer;
+  text-decoration: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
 }
 /* Evita que .boton anule el atributo hidden de las acciones. */
 .boton[hidden] {
   display: none;
 }
 .boton-claro {
-  background: var(--color-superficie);
-  color: var(--color-texto);
-  border-color: var(--color-borde);
+  background: color-mix(in srgb, var(--color-primario) 6%, white);
+  color: var(--color-primario);
+  border-color: color-mix(in srgb, var(--color-primario) 28%, var(--color-borde));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-texto) 8%, transparent);
 }
 .boton-primario {
   background: var(--color-primario);
   color: var(--color-fondo);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-texto) 16%, transparent);
 }
 .boton-primario:hover {
   background: var(--color-texto);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-texto) 20%, transparent);
 }
 .boton-claro:hover {
-  background: white;
+  background: color-mix(in srgb, var(--color-primario) 12%, white);
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-texto) 12%, transparent);
+}
+.boton:active {
+  transform: translateY(1px);
 }
 
 .seccion {
