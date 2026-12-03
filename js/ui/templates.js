@@ -12,7 +12,11 @@
  * interpreta como HTML.
  */
 
-import { formatearPrecio, urlImagen } from "../services/CatalogoService.js";
+import {
+  formatearPrecio,
+  nombreFormato,
+  urlImagen,
+} from "../services/CatalogoService.js";
 
 /** Crea un elemento con clase y texto opcionales. */
 export function crearElemento(etiqueta, clase = "", texto = null) {
@@ -33,7 +37,7 @@ export function crearElemento(etiqueta, clase = "", texto = null) {
 export function asignarTexto(id, valor) {
   const elemento = document.getElementById(id);
 
-  if (elemento) {
+  if (elemento && valor != null) {
     elemento.textContent = valor;
   }
 }
@@ -189,4 +193,83 @@ function crearSubtotal(item) {
   );
   contenedor.append(document.createTextNode("Subtotal: "), fuerte);
   return contenedor;
+}
+
+/**
+ * Presentación comercial de un libro en su página de detalle.
+ *
+ * @param {object} formato Presentación devuelta por la API.
+ * @param {object} libro Libro al que pertenece la presentación.
+ * @returns {HTMLLIElement}
+ */
+export function plantillaFormatoLibro(formato, libro) {
+  const nombre = nombreFormato(formato.formato);
+  const tarjeta = crearElemento("li", "formato-libro");
+
+  tarjeta.dataset.formatoId = String(formato.id);
+  tarjeta.dataset.libroId = String(libro.id);
+  tarjeta.dataset.titulo = libro.titulo ?? "Libro";
+  tarjeta.dataset.formato = String(formato.formato ?? "");
+  tarjeta.dataset.precio = String(formato.precio ?? 0);
+  tarjeta.dataset.portada = libro.portadaUrl ?? "";
+
+  tarjeta.append(
+    crearElemento("h3", "", nombre),
+    crearPrecioFormato(formato.precio),
+    crearElemento(
+      "p",
+      formato.disponible
+        ? "formato-disponible etiqueta-disponible"
+        : "formato-agotado etiqueta-agotado",
+      formato.disponible ? "Disponible" : "Agotado"
+    )
+  );
+
+  if (formato.disponible) {
+    tarjeta.append(crearFormularioFormato(formato.id));
+  }
+
+  return tarjeta;
+}
+
+/** Importe del formato dentro de su tarjeta. */
+function crearPrecioFormato(precio) {
+  const contenedor = crearElemento("p", "formato-precio");
+  const fuerte = crearElemento("strong", "", formatearPrecio(precio));
+  contenedor.append(fuerte);
+  return contenedor;
+}
+
+/** Formulario para elegir cantidad y agregar el formato al carrito. */
+function crearFormularioFormato(formatoId) {
+  const formulario = crearElemento("form", "formulario-agregar-carrito");
+  formulario.setAttribute("action", "#");
+  formulario.setAttribute("method", "post");
+
+  const oculto = crearElemento("input");
+  oculto.type = "hidden";
+  oculto.name = "formatoLibroId";
+  oculto.value = String(formatoId);
+
+  const etiqueta = crearElemento("label");
+  etiqueta.append(document.createTextNode("Cantidad: "));
+
+  const cantidad = crearElemento("input", "campo cantidad-input");
+  cantidad.type = "number";
+  cantidad.name = "cantidad";
+  cantidad.value = "1";
+  cantidad.min = "1";
+  cantidad.step = "1";
+  cantidad.required = true;
+  etiqueta.append(cantidad);
+
+  const boton = crearElemento(
+    "button",
+    "boton boton-primario",
+    "Agregar al carrito"
+  );
+  boton.type = "submit";
+
+  formulario.append(oculto, etiqueta, boton);
+  return formulario;
 }
