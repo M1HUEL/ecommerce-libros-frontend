@@ -68,12 +68,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (formulario.classList.contains("cantidad")) {
       const cantidad = Number(formulario.elements.cantidad?.value);
+      const guardado = CarritoService.obtener().find(
+        (item) => item.formatoLibroId === id
+      );
+      const error = validarCantidad(guardado, cantidad);
 
-      if (!Number.isInteger(cantidad) || cantidad < 1) {
+      if (error) {
         if (mensajeError) {
-          mensajeError.textContent = "Ingresa una cantidad válida.";
+          mensajeError.textContent = error;
           mensajeError.hidden = false;
         }
+        restablecerCantidad(formulario, guardado);
         return;
       }
 
@@ -100,12 +105,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const cantidad = Number(evento.target.value);
+    const guardado = CarritoService.obtener().find(
+      (item) => item.formatoLibroId === Number(articulo.dataset.formatoId)
+    );
+    const error = validarCantidad(guardado, cantidad);
+
+    if (error) {
+      const mensajeError = document.querySelector(".mensaje-error");
+
+      if (mensajeError) {
+        mensajeError.textContent = error;
+        mensajeError.hidden = false;
+      }
+
+      restablecerCantidad(evento.target.closest("form"), guardado);
+      return;
+    }
 
     if (Number.isInteger(cantidad) && cantidad >= 1) {
       CarritoService.actualizarCantidad(
         Number(articulo.dataset.formatoId),
         cantidad
       );
+
+      if (mensajeError) {
+        mensajeError.hidden = true;
+      }
     }
   });
 
@@ -168,5 +193,41 @@ function renderizar() {
 
   if (botonVaciar) {
     botonVaciar.hidden = items.length === 0;
+  }
+}
+
+/**
+ * Comprueba que la cantidad solicitada sea válida y no supere las
+ * existencias conocidas del artículo.
+ *
+ * @returns {string|null} Mensaje de error, o null si es válida.
+ */
+function validarCantidad(articulo, cantidad) {
+  if (!Number.isInteger(cantidad) || cantidad < 1) {
+    return "Ingresa una cantidad válida.";
+  }
+
+  if (!articulo || !Number.isInteger(articulo.existencias)) {
+    return null;
+  }
+
+  if (cantidad > articulo.existencias) {
+    if (articulo.existencias === 0) {
+      return `"${articulo.titulo}" ya no tiene ejemplares disponibles. Elimínalo del carrito.`;
+    }
+
+    const unidad = articulo.existencias === 1 ? "ejemplar" : "ejemplares";
+    return `Solo hay ${articulo.existencias} ${unidad} de "${articulo.titulo}".`;
+  }
+
+  return null;
+}
+
+/** Devuelve el campo de cantidad a la última cantidad guardada. */
+function restablecerCantidad(formulario, articulo) {
+  const campo = formulario?.querySelector('input[name="cantidad"]');
+
+  if (campo) {
+    campo.value = String(articulo?.cantidad ?? 1);
   }
 }

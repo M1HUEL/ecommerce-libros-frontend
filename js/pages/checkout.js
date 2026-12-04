@@ -70,6 +70,13 @@ async function confirmarOrden(evento) {
     return;
   }
 
+  const errorExistencias = CarritoService.validarExistencias();
+
+  if (errorExistencias) {
+    mostrarMensaje("error", errorExistencias);
+    return;
+  }
+
   const formulario = evento.currentTarget;
   const direccionId = Number(formulario.elements.direccionId?.value);
   const metodoPago = formulario.elements.metodoPago?.value;

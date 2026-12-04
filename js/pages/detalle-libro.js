@@ -36,7 +36,6 @@ document.addEventListener("DOMContentLoaded", () => {
     evento.preventDefault();
 
     const tarjeta = formulario.closest(".formato-libro");
-    const mensaje = document.getElementById("mensaje-carrito");
 
     if (!tarjeta) {
       return;
@@ -45,35 +44,82 @@ document.addEventListener("DOMContentLoaded", () => {
     const cantidad = Number(formulario.elements.cantidad?.value);
 
     if (!Number.isInteger(cantidad) || cantidad < 1) {
-      if (mensaje) {
-        mensaje.className = "mensaje-error";
-        mensaje.textContent = "Ingresa una cantidad válida.";
-        mensaje.hidden = false;
-      }
+      mostrarMensaje("mensaje-error", "Ingresa una cantidad válida.");
+      return;
+    }
+
+    const formatoLibroId = Number(tarjeta.dataset.formatoId);
+    const existencias = leerExistencias(tarjeta);
+    const enCarrito = CarritoService.cantidadEnCarrito(formatoLibroId);
+    const disponibles = existencias === null
+      ? Infinity
+      : existencias - enCarrito;
+
+    if (disponibles <= 0) {
+      mostrarMensaje(
+        "mensaje-error",
+        "Ya tienes en el carrito todos los ejemplares disponibles de este formato."
+      );
+      return;
+    }
+
+    if (cantidad > disponibles) {
+      const unidad = disponibles === 1 ? "ejemplar" : "ejemplares";
+      mostrarMensaje(
+        "mensaje-error",
+        `Solo puedes agregar ${disponibles} ${unidad} más de este formato.`
+      );
       return;
     }
 
     CarritoService.agregar(
       {
-        formatoLibroId: Number(tarjeta.dataset.formatoId),
+        formatoLibroId,
         libroId: Number(tarjeta.dataset.libroId),
         titulo: tarjeta.dataset.titulo,
         formato: nombreFormato(tarjeta.dataset.formato),
         precioUnitario: Number(tarjeta.dataset.precio),
+        existencias,
         portadaUrl: tarjeta.dataset.portada,
       },
       cantidad
     );
 
-    if (mensaje) {
-      mensaje.className = "mensaje-exito";
-      mensaje.textContent = "Agregado al carrito.";
-      mensaje.hidden = false;
-    }
+    mostrarMensaje("mensaje-exito", "Agregado al carrito.");
   });
 
   cargarLibro(lista);
 });
+
+/** Muestra un aviso bajo la lista de formatos. */
+function mostrarMensaje(clase, texto) {
+  const mensaje = document.getElementById("mensaje-carrito");
+
+  if (!mensaje) {
+    return;
+  }
+
+  mensaje.className = clase;
+  mensaje.textContent = texto;
+  mensaje.hidden = false;
+}
+
+/**
+ * Lee las existencias guardadas en la tarjeta.
+ *
+ * Devuelve null cuando no hay límite conocido (formatos digitales o
+ * marcado de ejemplo).
+ */
+function leerExistencias(tarjeta) {
+  const valor = tarjeta.dataset.existencias;
+
+  if (valor === undefined || valor === "") {
+    return null;
+  }
+
+  const numero = Number(valor);
+  return Number.isInteger(numero) ? numero : null;
+}
 
 /** Consulta el libro indicado en la URL y actualiza la vista. */
 async function cargarLibro(lista) {
