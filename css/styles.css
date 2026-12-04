@@ -1150,6 +1150,12 @@ h3 {
 .tabla tbody tr + tr td {
   border-top: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
 }
+.tabla tbody tr {
+  transition: background-color 0.18s ease;
+}
+.tabla tbody tr:hover td {
+  background: color-mix(in srgb, var(--dorado-500) 7%, transparent);
+}
 .tabla .orden-id {
   font-weight: 700;
 }
@@ -2329,9 +2335,6 @@ main.contenedor:has(.detalle) {
 /* La tabla conserva su ancho mínimo y se desplaza en móvil. */
 .historial-ordenes .tabla td {
   vertical-align: middle;
-}
-.historial-ordenes .tabla tbody tr:hover {
-  background: color-mix(in srgb, var(--color-acento) 8%, transparent);
 }
 .historial-ordenes .tabla .orden-id {
   color: var(--color-primario);
