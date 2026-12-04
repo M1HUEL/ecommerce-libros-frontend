@@ -338,13 +338,17 @@ function crearCeldaEstado(estado) {
 
 /** Celda con el enlace al detalle de la orden. */
 function crearCeldaDetalle(id) {
-  const celda = crearElemento("td", "acciones-tabla");
+  const celda = crearElemento("td");
+  // El contenedor flex va dentro de la celda: aplicar display:flex a un <td>
+  // rompe la alineación de la tabla.
+  const acciones = crearElemento("div", "acciones-tabla");
   const enlace = crearElemento("a", "boton boton-claro", "Ver detalle");
 
   enlace.href = `detalle-orden-cliente.html?ordenId=${encodeURIComponent(
     id ?? ""
   )}`;
-  celda.append(enlace);
+  acciones.append(enlace);
+  celda.append(acciones);
   return celda;
 }
 
