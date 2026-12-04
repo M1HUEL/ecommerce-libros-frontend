@@ -112,13 +112,15 @@ h3 {
   white-space: nowrap;
 }
 /* Mayor especificidad que .boton para conservar el flex del icono. */
-.boton.boton-carrito {
+.boton.boton-carrito,
+.boton.accion-perfil {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
-.boton-carrito svg {
+.boton-carrito svg,
+.accion-perfil svg {
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
@@ -462,6 +464,9 @@ h3 {
     padding: 10px;
   }
   .boton-carrito span {
+    display: none;
+  }
+  .accion-perfil span {
     display: none;
   }
 

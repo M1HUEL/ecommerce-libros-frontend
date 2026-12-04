@@ -12,6 +12,38 @@ import CarritoService, {
  * completa. En escritorio los estilos lo ocultan y el menú se muestra
  * siempre. También adapta el enlace de acceso según la sesión.
  */
+/** Icono de perfil construido con nodos, sin innerHTML. */
+function crearIconoPerfil() {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.8");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+
+  const cabeza = document.createElementNS(NS, "circle");
+  cabeza.setAttribute("cx", "12");
+  cabeza.setAttribute("cy", "8");
+  cabeza.setAttribute("r", "4");
+
+  const cuerpo = document.createElementNS(NS, "path");
+  cuerpo.setAttribute("d", "M4 21a8 8 0 0 1 16 0");
+
+  svg.append(cabeza, cuerpo);
+  return svg;
+}
+
+/** Texto visible del botón de perfil. */
+function crearTextoPerfil() {
+  const span = document.createElement("span");
+  span.textContent = "Perfil";
+  return span;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const boton = document.querySelector(".menu-hamburguesa");
   const menu = document.getElementById("menu-principal");
@@ -23,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const acciones = document.querySelector(".acciones-encabezado");
   const ingresar = acciones?.querySelector(".accion-ingresar");
   const cerrarSesion = acciones?.querySelector(".accion-cerrar");
+  const botonCarrito = acciones?.querySelector(".boton-carrito");
 
   if (ingresar && cerrarSesion) {
     const autenticado = AuthService.isAuthenticated();
@@ -36,14 +69,21 @@ document.addEventListener("DOMContentLoaded", () => {
       const perfil = document.createElement("a");
 
       perfil.className = "boton boton-claro accion-perfil";
-      perfil.textContent = "Perfil";
       perfil.href = enPages ? "mi-perfil.html" : "pages/mi-perfil.html";
+      perfil.setAttribute("aria-label", "Perfil");
+      perfil.append(crearIconoPerfil(), crearTextoPerfil());
 
       if (window.location.pathname.endsWith("/mi-perfil.html")) {
         perfil.setAttribute("aria-current", "page");
       }
 
-      cerrarSesion.before(perfil);
+      // Orden del encabezado: perfil, carrito y cerrar sesión.
+      if (botonCarrito) {
+        botonCarrito.before(perfil);
+        botonCarrito.after(cerrarSesion);
+      } else {
+        cerrarSesion.before(perfil);
+      }
     }
 
     cerrarSesion.addEventListener("click", () => {
@@ -57,8 +97,6 @@ document.addEventListener("DOMContentLoaded", () => {
    * Muestra cuántas unidades hay en el carrito. El número se actualiza
    * cuando CarritoService guarda cambios, sin recargar la página.
    */
-  const botonCarrito = acciones?.querySelector(".boton-carrito");
-
   function actualizarContadorCarrito() {
     if (!botonCarrito) {
       return;
