@@ -1446,6 +1446,26 @@ select.campo-formulario {
 }
 .acciones-tabla .boton {
   padding: 8px 14px;
+  min-height: 34px;
+}
+.acciones-tabla .boton-claro {
+  background: color-mix(in srgb, var(--color-primario) 9%, white);
+  border-color: color-mix(in srgb, var(--color-primario) 38%, var(--color-borde));
+  color: var(--color-primario);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-texto) 10%, transparent);
+}
+.acciones-tabla .boton-claro:hover,
+.acciones-tabla .boton-claro:focus-visible {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: var(--color-fondo);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-texto) 22%, transparent);
+}
+.acciones-tabla .boton-claro:active {
+  transform: translateY(1px);
+}
+.acciones-tabla form {
+  margin: 0;
 }
 .pildora-final {
   font-size: 0.75rem;
