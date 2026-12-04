@@ -169,6 +169,11 @@ h3 {
   font-weight: 700;
 }
 
+/* Contenedor de acciones de sesión dentro del menú móvil. */
+.menu-acciones {
+  display: none;
+}
+
 /* Botón del menú responsive. Solo se muestra en pantallas pequeñas. */
 .menu-hamburguesa {
   display: none;
@@ -452,18 +457,9 @@ h3 {
   .acciones-encabezado {
     gap: 6px;
   }
-  .acciones-encabezado .boton:not(.boton-carrito):not(.menu-hamburguesa) {
-    padding: 8px 10px;
-    font-size: 0.75rem;
-  }
-  .acciones-encabezado .accion-perfil {
-    padding: 8px;
-  }
-  .acciones-encabezado .accion-cerrar {
-    padding: 8px 10px;
-  }
-  .boton-carrito {
-    padding: 10px;
+  /* En móvil la barra solo muestra el logo y la hamburguesa. */
+  .acciones-encabezado > .boton:not(.menu-hamburguesa) {
+    display: none;
   }
 
   /* El menú ocupa toda la pantalla y respeta la paleta del sitio. */
@@ -485,7 +481,12 @@ h3 {
   }
   body.menu-abierto .menu-principal {
     display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
+    /* Si el contenido excede la altura, el inicio sigue siendo visible. */
+    justify-content: safe center;
+    gap: 20px;
   }
   /* El logo y el botón quedan por encima del menú para poder cerrarlo. */
   body.menu-abierto .logo,
@@ -500,7 +501,7 @@ h3 {
     gap: 12px;
     width: 100%;
     max-width: 340px;
-    margin: auto;
+    margin: 0;
     font-size: 1rem;
     text-align: center;
   }
@@ -515,6 +516,26 @@ h3 {
     background: var(--color-primario);
     border-color: var(--color-primario);
     color: var(--color-fondo);
+  }
+  /* Acciones de sesión y carrito dentro del menú desplegable. */
+  .menu-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-borde);
+  }
+  .menu-acciones .boton {
+    width: 100%;
+    justify-content: center;
+    padding: 14px 18px;
+    font-size: 1rem;
+  }
+  .menu-acciones .accion-perfil[aria-current="page"] {
+    border-color: var(--color-primario);
+    color: var(--color-primario);
   }
   /* La hamburguesa se transforma en una X para cerrar. */
   body.menu-abierto .menu-hamburguesa span:nth-child(1) {

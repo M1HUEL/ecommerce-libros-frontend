@@ -15,15 +15,21 @@ import CarritoService, {
 document.addEventListener("DOMContentLoaded", () => {
   const boton = document.querySelector(".menu-hamburguesa");
   const menu = document.getElementById("menu-principal");
+  const acciones = document.querySelector(".acciones-encabezado");
 
-  if (!boton || !menu) {
+  if (!boton || !menu || !acciones) {
     return;
   }
 
-  const acciones = document.querySelector(".acciones-encabezado");
-  const ingresar = acciones?.querySelector(".accion-ingresar");
-  const cerrarSesion = acciones?.querySelector(".accion-cerrar");
-  const botonCarrito = acciones?.querySelector(".boton-carrito");
+  const ingresar = acciones.querySelector(".accion-ingresar");
+  const cerrarSesion = acciones.querySelector(".accion-cerrar");
+  const botonCarrito = acciones.querySelector(".boton-carrito");
+  let perfil = null;
+
+  // Contenedor que recibe las acciones de sesión dentro del menú móvil.
+  const menuAcciones = document.createElement("div");
+  menuAcciones.className = "menu-acciones";
+  menu.append(menuAcciones);
 
   if (ingresar && cerrarSesion) {
     const autenticado = AuthService.isAuthenticated();
@@ -34,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // El acceso al perfil solo existe mientras haya una sesión vigente.
     if (autenticado) {
       const enPages = window.location.pathname.includes("/pages/");
-      const perfil = document.createElement("a");
+      perfil = document.createElement("a");
 
       perfil.className = "boton boton-claro accion-perfil";
       perfil.href = enPages ? "mi-perfil.html" : "pages/mi-perfil.html";
@@ -42,14 +48,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (window.location.pathname.endsWith("/mi-perfil.html")) {
         perfil.setAttribute("aria-current", "page");
-      }
-
-      // Orden del encabezado: perfil, carrito y cerrar sesión.
-      if (botonCarrito) {
-        botonCarrito.before(perfil);
-        botonCarrito.after(cerrarSesion);
-      } else {
-        cerrarSesion.before(perfil);
       }
     }
 
@@ -59,6 +57,32 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelector(".logo")?.getAttribute("href") || "index.html";
     });
   }
+
+  /**
+   * En móvil las acciones de sesión se mueven dentro del menú para que
+   * la barra superior solo conserve el logo y la hamburguesa. En
+   * escritorio vuelven a su lugar en el encabezado.
+   */
+  const accionesNavegacion = [
+    ingresar,
+    perfil,
+    botonCarrito,
+    cerrarSesion,
+  ].filter(Boolean);
+  const mediaMovil = window.matchMedia("(max-width: 760px)");
+
+  function aplicarDisposicion() {
+    for (const elemento of accionesNavegacion) {
+      if (mediaMovil.matches) {
+        menuAcciones.append(elemento);
+      } else {
+        acciones.insertBefore(elemento, boton);
+      }
+    }
+  }
+
+  aplicarDisposicion();
+  mediaMovil.addEventListener("change", aplicarDisposicion);
 
   /**
    * Muestra cuántas unidades hay en el carrito. El número se actualiza
