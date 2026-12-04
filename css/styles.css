@@ -111,7 +111,7 @@ h3 {
   gap: 8px;
   white-space: nowrap;
 }
-/* Mayor especificidad que .boton para conservar el flex del icono. */
+/* Conserva el flex del botón con contador del carrito. */
 .boton.boton-carrito,
 .boton.accion-perfil {
   display: inline-flex;
@@ -119,11 +119,11 @@ h3 {
   justify-content: center;
   gap: 8px;
 }
-.boton-carrito svg,
-.accion-perfil svg {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
+/* Separa visualmente "Cerrar sesión" del resto de acciones. */
+.acciones-encabezado .accion-cerrar {
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, var(--color-borde) 70%, transparent);
 }
 .boton-carrito[aria-current="page"] {
   border-color: var(--color-primario);
@@ -456,18 +456,14 @@ h3 {
     padding: 8px 10px;
     font-size: 0.75rem;
   }
-  .acciones-encabezado .accion-perfil,
-  .acciones-encabezado .accion-cerrar {
+  .acciones-encabezado .accion-perfil {
     padding: 8px;
+  }
+  .acciones-encabezado .accion-cerrar {
+    padding: 8px 10px;
   }
   .boton-carrito {
     padding: 10px;
-  }
-  .boton-carrito span {
-    display: none;
-  }
-  .accion-perfil span {
-    display: none;
   }
 
   /* El menú ocupa toda la pantalla y respeta la paleta del sitio. */

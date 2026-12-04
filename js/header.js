@@ -12,38 +12,6 @@ import CarritoService, {
  * completa. En escritorio los estilos lo ocultan y el menú se muestra
  * siempre. También adapta el enlace de acceso según la sesión.
  */
-/** Icono de perfil construido con nodos, sin innerHTML. */
-function crearIconoPerfil() {
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "1.8");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-  svg.setAttribute("aria-hidden", "true");
-
-  const cabeza = document.createElementNS(NS, "circle");
-  cabeza.setAttribute("cx", "12");
-  cabeza.setAttribute("cy", "8");
-  cabeza.setAttribute("r", "4");
-
-  const cuerpo = document.createElementNS(NS, "path");
-  cuerpo.setAttribute("d", "M4 21a8 8 0 0 1 16 0");
-
-  svg.append(cabeza, cuerpo);
-  return svg;
-}
-
-/** Texto visible del botón de perfil. */
-function crearTextoPerfil() {
-  const span = document.createElement("span");
-  span.textContent = "Perfil";
-  return span;
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   const boton = document.querySelector(".menu-hamburguesa");
   const menu = document.getElementById("menu-principal");
@@ -70,8 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       perfil.className = "boton boton-claro accion-perfil";
       perfil.href = enPages ? "mi-perfil.html" : "pages/mi-perfil.html";
-      perfil.setAttribute("aria-label", "Perfil");
-      perfil.append(crearIconoPerfil(), crearTextoPerfil());
+      perfil.textContent = "Perfil";
 
       if (window.location.pathname.endsWith("/mi-perfil.html")) {
         perfil.setAttribute("aria-current", "page");
