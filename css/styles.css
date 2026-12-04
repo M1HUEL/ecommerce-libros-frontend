@@ -605,6 +605,12 @@ h3 {
   flex: 0 0 170px;
 }
 
+/* Límites de precio: dos campos cortos junto al resto de filtros. */
+.campo-precio {
+  flex: 0 0 130px;
+  background: white;
+}
+
 .conteo {
   font-size: 0.8125rem;
   color: var(--color-secundario);

@@ -25,6 +25,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     q: parametros.get("q") ?? "",
     categoria: parametros.get("categoria") ?? "",
     autor: parametros.get("autor") ?? "",
+    precioMin: parametros.get("precioMin") ?? "",
+    precioMax: parametros.get("precioMax") ?? "",
     orden: parametros.get("orden") ?? "relevancia",
   };
 
@@ -34,6 +36,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (campo) {
       campo.value = valor;
     }
+  }
+
+  const errorPrecios = validarPrecios(filtros);
+
+  if (errorPrecios) {
+    conteo.textContent = "";
+    mensaje.textContent = errorPrecios;
+    mensaje.hidden = false;
+    return;
   }
 
   try {
@@ -66,6 +77,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     mensaje.hidden = false;
   }
 });
+
+/** Comprueba que el rango de precios sea válido antes de consultar la API. */
+function validarPrecios({ precioMin, precioMax }) {
+  const minimo = Number(precioMin);
+  const maximo = Number(precioMax);
+
+  if (precioMin !== "" && (!Number.isFinite(minimo) || minimo < 0)) {
+    return "El precio mínimo debe ser un número mayor o igual a cero.";
+  }
+
+  if (precioMax !== "" && (!Number.isFinite(maximo) || maximo < 0)) {
+    return "El precio máximo debe ser un número mayor o igual a cero.";
+  }
+
+  if (precioMin !== "" && precioMax !== "" && minimo > maximo) {
+    return "El precio mínimo no puede ser mayor que el precio máximo.";
+  }
+
+  return null;
+}
 
 /** Sustituye las opciones de un <select> conservando la selección actual. */
 function poblarSelect(select, valores, seleccionado, textoVacio) {
