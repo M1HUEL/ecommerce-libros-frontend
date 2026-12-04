@@ -150,10 +150,7 @@ function crearFormularioCantidad(item) {
   input.step = "1";
   input.required = true;
 
-  const boton = crearElemento("button", "boton boton-claro", "Actualizar");
-  boton.type = "submit";
-
-  formulario.append(etiqueta, input, boton);
+  formulario.append(etiqueta, input);
   return formulario;
 }
 
