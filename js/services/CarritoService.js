@@ -19,6 +19,12 @@
 /** Clave única usada en localStorage. */
 const CLAVE_CARRITO = "carrito";
 
+/**
+ * Correo de la cuenta dueña del carrito actual. Permite detectar
+ * cuando otra persona inicia sesión en el mismo navegador.
+ */
+const CLAVE_DUENO = "carritoDueno";
+
 /** Nombre del evento que avisa a otras vistas del cambio. */
 export const EVENTO_CARRITO_ACTUALIZADO = "carrito:actualizado";
 
@@ -173,6 +179,52 @@ class CarritoService {
   /** Vacía por completo el carrito. */
   static vaciar() {
     return this.guardar([]);
+  }
+
+  /**
+   * Vincula el carrito con la cuenta que inicia sesión.
+   *
+   * Un visitante anónimo conserva lo que agregó antes de entrar. Si el
+   * carrito pertenece a otra cuenta, se vacía para que un cliente no
+   * herede los artículos de otro en el mismo navegador.
+   *
+   * @param {string} correo Correo del cliente autenticado.
+   */
+  static asociarA(correo) {
+    const dueno = String(correo ?? "").trim().toLowerCase();
+
+    if (!dueno) {
+      return;
+    }
+
+    let duenoAnterior = null;
+
+    try {
+      duenoAnterior = localStorage.getItem(CLAVE_DUENO);
+    } catch (error) {
+      console.error("No se pudo leer el dueño del carrito:", error);
+    }
+
+    if (duenoAnterior && duenoAnterior !== dueno) {
+      this.vaciar();
+    }
+
+    try {
+      localStorage.setItem(CLAVE_DUENO, dueno);
+    } catch (error) {
+      console.error("No se pudo guardar el dueño del carrito:", error);
+    }
+  }
+
+  /** Vacía el carrito y olvida a su dueño al cerrar sesión. */
+  static limpiarSesion() {
+    this.vaciar();
+
+    try {
+      localStorage.removeItem(CLAVE_DUENO);
+    } catch (error) {
+      console.error("No se pudo olvidar el dueño del carrito:", error);
+    }
   }
 
   /** @returns {number} Suma de unidades de todos los artículos. */
