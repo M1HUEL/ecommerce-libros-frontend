@@ -793,6 +793,11 @@ h3 {
   font-size: 0.8125rem;
   color: var(--color-secundario);
 }
+/* Límite de ejemplares visible junto al campo de cantidad. */
+.item-carrito .limite-cantidad {
+  font-size: 0.75rem;
+  color: var(--color-secundario);
+}
 .carrito-publico .boton-eliminar {
   color: var(--color-error);
 }

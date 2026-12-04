@@ -9,8 +9,12 @@
  *
  *   {
  *     formatoLibroId, libroId, titulo, formato,
- *     precioUnitario, cantidad, portadaUrl
+ *     precioUnitario, cantidad, existencias, portadaUrl
  *   }
+ *
+ * "existencias" guarda las unidades disponibles del formato físico
+ * para poder validar cantidades sin volver a consultar la API. Es null
+ * en los formatos digitales y en los artículos antiguos sin ese dato.
  *
  * Al guardar se emite "carrito:actualizado" para que el header
  * pueda refrescar el contador sin recargar la página.
@@ -42,6 +46,39 @@ function enteroPositivo(valor) {
   return numero;
 }
 
+/**
+ * Normaliza las existencias guardadas.
+ *
+ * Devuelve null cuando no hay un límite conocido: formatos digitales,
+ * artículos antiguos o valores inválidos. Un cero es un límite válido.
+ */
+function normalizarExistencias(valor) {
+  if (valor == null) {
+    return null;
+  }
+
+  const numero = Number(valor);
+
+  if (!Number.isInteger(numero) || numero < 0) {
+    return null;
+  }
+
+  return numero;
+}
+
+/**
+ * Límite efectivo de unidades para un artículo.
+ *
+ * Combina las existencias conocidas con el tope práctico del carrito.
+ */
+function limiteDe(item) {
+  const existencias = normalizarExistencias(item?.existencias);
+
+  return existencias === null
+    ? CANTIDAD_MAXIMA
+    : Math.min(CANTIDAD_MAXIMA, existencias);
+}
+
 /** Normaliza un artículo recuperado de localStorage o de la vista. */
 function normalizarItem(item) {
   return {
@@ -54,6 +91,7 @@ function normalizarItem(item) {
       CANTIDAD_MAXIMA,
       Math.max(1, Math.trunc(Number(item.cantidad) || 1))
     ),
+    existencias: normalizarExistencias(item.existencias),
     portadaUrl: typeof item.portadaUrl === "string" ? item.portadaUrl : "",
   };
 }
@@ -125,14 +163,23 @@ class CarritoService {
       throw new Error("El formato seleccionado no es válido.");
     }
 
+    if (limiteDe(articulo) === 0) {
+      throw new Error("El formato seleccionado ya no tiene existencias.");
+    }
+
+    // Nunca guardar más unidades de las disponibles, aunque la vista
+    // no haya aplicado el límite.
+    articulo.cantidad = Math.min(articulo.cantidad, limiteDe(articulo));
+
     const items = this.obtener();
     const existente = items.find(
       (guardado) => guardado.formatoLibroId === articulo.formatoLibroId
     );
 
     if (existente) {
+      existente.existencias = articulo.existencias;
       existente.cantidad = Math.min(
-        CANTIDAD_MAXIMA,
+        limiteDe(existente),
         existente.cantidad + articulo.cantidad
       );
     } else {
@@ -157,13 +204,54 @@ class CarritoService {
     );
 
     if (articulo) {
+      const limite = Math.max(1, limiteDe(articulo));
+
       articulo.cantidad = Math.min(
-        CANTIDAD_MAXIMA,
+        limite,
         Math.max(1, Math.trunc(Number(cantidad) || 1))
       );
     }
 
     return this.guardar(items);
+  }
+
+  /** @returns {number} Unidades ya guardadas para un formato. */
+  static cantidadEnCarrito(formatoLibroId) {
+    const articulo = this.obtener().find(
+      (guardado) => guardado.formatoLibroId === enteroPositivo(formatoLibroId)
+    );
+
+    return articulo ? articulo.cantidad : 0;
+  }
+
+  /**
+   * Revisa que ninguna línea supere sus existencias conocidas.
+   *
+   * Se usa antes del checkout para avisar al cliente sin esperar
+   * el rechazo del servidor. Las existencias pueden haber cambiado
+   * desde que se agregó el artículo, por lo que el servidor sigue
+   * siendo la autoridad final.
+   *
+   * @returns {string|null} Mensaje de error, o null si todo está bien.
+   */
+  static validarExistencias() {
+    const articulo = this.obtener().find(
+      (guardado) =>
+        Number.isInteger(guardado.existencias) &&
+        guardado.cantidad > guardado.existencias
+    );
+
+    if (!articulo) {
+      return null;
+    }
+
+    if (articulo.existencias === 0) {
+      return `"${articulo.titulo}" ya no tiene ejemplares disponibles. Elimínalo del carrito para continuar.`;
+    }
+
+    const unidad = articulo.existencias === 1 ? "ejemplar" : "ejemplares";
+
+    return `"${articulo.titulo}" solo tiene ${articulo.existencias} ${unidad} disponibles. Ajusta la cantidad antes de continuar.`;
   }
 
   /** Elimina un formato del carrito. */

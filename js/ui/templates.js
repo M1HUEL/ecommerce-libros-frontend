@@ -86,6 +86,9 @@ export function plantillaItemCarrito(item) {
   const id = item.formatoLibroId;
   const articulo = crearElemento("li", "item-carrito");
   articulo.dataset.formatoId = String(id);
+  articulo.dataset.existencias = Number.isInteger(item.existencias)
+    ? String(item.existencias)
+    : "";
 
   const portada = crearElemento("div", "portada");
   const imagen = crearElemento("img");
@@ -150,7 +153,18 @@ function crearFormularioCantidad(item) {
   input.step = "1";
   input.required = true;
 
-  formulario.append(etiqueta, input);
+  if (Number.isInteger(item.existencias)) {
+    input.max = String(item.existencias);
+
+    const limite = crearElemento(
+      "small",
+      "limite-cantidad",
+      `Máximo ${item.existencias}`
+    );
+    formulario.append(limite);
+  }
+
+  formulario.prepend(etiqueta, input);
   return formulario;
 }
 
@@ -176,6 +190,9 @@ function crearSubtotal(item) {
 export function plantillaFormatoLibro(formato, libro) {
   const nombre = nombreFormato(formato.formato);
   const tarjeta = crearElemento("li", "formato-libro");
+  const existencias = Number.isInteger(formato.existencias)
+    ? formato.existencias
+    : null;
 
   tarjeta.dataset.formatoId = String(formato.id);
   tarjeta.dataset.libroId = String(libro.id);
@@ -183,24 +200,43 @@ export function plantillaFormatoLibro(formato, libro) {
   tarjeta.dataset.formato = String(formato.formato ?? "");
   tarjeta.dataset.precio = String(formato.precio ?? 0);
   tarjeta.dataset.portada = libro.portadaUrl ?? "";
+  tarjeta.dataset.existencias =
+    existencias === null ? "" : String(existencias);
 
   tarjeta.append(
     crearElemento("h3", "", nombre),
     crearPrecioFormato(formato.precio),
-    crearElemento(
-      "p",
-      formato.disponible
-        ? "formato-disponible etiqueta-disponible"
-        : "formato-agotado etiqueta-agotado",
-      formato.disponible ? "Disponible" : "Agotado"
-    )
+    crearEtiquetaDisponibilidad(formato, existencias)
   );
 
   if (formato.disponible) {
-    tarjeta.append(crearFormularioFormato(formato.id));
+    tarjeta.append(crearFormularioFormato(formato.id, existencias));
   }
 
   return tarjeta;
+}
+
+/** Etiqueta de disponibilidad con el número de ejemplares, si se conoce. */
+function crearEtiquetaDisponibilidad(formato, existencias) {
+  const disponible = Boolean(formato.disponible);
+  let texto = "Agotado";
+
+  if (disponible) {
+    if (existencias === null) {
+      texto = "Disponible";
+    } else {
+      const unidad = existencias === 1 ? "ejemplar" : "ejemplares";
+      texto = `Disponible · ${existencias} ${unidad}`;
+    }
+  }
+
+  return crearElemento(
+    "p",
+    disponible
+      ? "formato-disponible etiqueta-disponible"
+      : "formato-agotado etiqueta-agotado",
+    texto
+  );
 }
 
 /** Importe del formato dentro de su tarjeta. */
@@ -212,7 +248,7 @@ function crearPrecioFormato(precio) {
 }
 
 /** Formulario para elegir cantidad y agregar el formato al carrito. */
-function crearFormularioFormato(formatoId) {
+function crearFormularioFormato(formatoId, existencias = null) {
   const formulario = crearElemento("form", "formulario-agregar-carrito");
   formulario.setAttribute("action", "#");
   formulario.setAttribute("method", "post");
@@ -232,6 +268,12 @@ function crearFormularioFormato(formatoId) {
   cantidad.min = "1";
   cantidad.step = "1";
   cantidad.required = true;
+
+  // Los formatos físicos no permiten pedir más de lo disponible.
+  if (existencias !== null) {
+    cantidad.max = String(existencias);
+  }
+
   etiqueta.append(cantidad);
 
   const boton = crearElemento(
