@@ -52,14 +52,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /** Pinta la cabecera y los artículos con los datos de la API. */
 function renderizar(orden, ordenId) {
-  asignarTexto("numero-orden", `Orden #${orden?.ordenId ?? ordenId}`);
+
+  const cabecera = document.querySelector(
+      ".detalle-orden-cabecera"
+  );
+
+  if (cabecera) {
+    cabecera.style.display = "";
+  }
+
+  const numero = orden?.ordenId ?? ordenId;
+
+  // El título debe corresponder a una orden autorizada.
+  document.title = `Orden #${numero} · Librería Raudskinna`;
+
+  asignarTexto("numero-orden", `Orden #${numero}`);
   asignarFecha(orden?.fecha);
   asignarEstado(orden?.estado);
 
   const ruta = document.querySelector(".ruta-navegacion [aria-current='page']");
 
   if (ruta) {
-    ruta.textContent = `Orden #${orden?.ordenId ?? ordenId}`;
+    ruta.textContent = `Orden #${numero}`;
   }
 
   const destino = document.getElementById("detalle-orden");
@@ -164,9 +178,49 @@ function asignarEstado(estado) {
 
 /** Estado de error o sin datos. */
 function mostrarMensaje(mensaje) {
+
+  const cabecera = document.querySelector(
+      ".detalle-orden-cabecera"
+  );
+
+  if (cabecera) {
+    cabecera.style.display = "none";
+  }
+
+  // Evitar mostrar el identificador de una orden
+  // que no pudo recuperarse o autorizarse.
+  document.title = "Detalle de orden · Librería Raudskinna";
+
+  asignarTexto("numero-orden", "—");
+  asignarTexto("fecha-orden", "");
+
+  // Eliminar cualquier estado visual anterior.
+  const estado = document.getElementById("estado-orden");
+
+  if (estado) {
+    estado.className = "estado-orden";
+    estado.textContent = "—";
+  }
+
+  // Restaurar una ruta de navegación neutral.
+  const ruta = document.querySelector(
+      ".ruta-navegacion [aria-current='page']"
+  );
+
+  if (ruta) {
+    ruta.textContent = "Detalle de orden";
+  }
+
+  // Presentar solamente el mensaje de error.
   const destino = document.getElementById("detalle-orden");
 
   if (destino) {
-    destino.replaceChildren(crearElemento("p", "nota", mensaje));
+    destino.replaceChildren(
+        crearElemento(
+            "p",
+            "nota",
+            mensaje || "No se pudo consultar la orden."
+        )
+    );
   }
 }
