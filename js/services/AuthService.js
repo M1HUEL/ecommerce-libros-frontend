@@ -12,7 +12,7 @@ const TIEMPO_ESPERA_MS = 10000;
 const MENSAJE_GENERAL = "Ocurrió un error inesperado.";
 
 /** Errores esperados de la API: su mensaje es seguro y útil para el cliente. */
-const ESTADOS_CON_MENSAJE = new Set([400, 401, 404, 409]);
+const ESTADOS_CON_MENSAJE = new Set([400, 401, 403, 404, 409]);
 
 /**
  * ============================================================
