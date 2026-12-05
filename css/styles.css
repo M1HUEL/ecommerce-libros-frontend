@@ -1069,6 +1069,12 @@ h3 {
   border-color: #9cccaa;
 }
 
+.estado-orden-descarga {
+  color: #0f4c5c;
+  background: #dff6f8;
+  border-color: #8fcdd6;
+}
+
 .estado-orden-cancelado {
   color: #842c35;
   background: #fce5e7;

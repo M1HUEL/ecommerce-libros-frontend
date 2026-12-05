@@ -80,6 +80,9 @@ export function claseEstado(estado) {
   if (nombre.includes("entregad") || nombre.includes("pagad")) {
     return "estado-orden-entregado";
   }
+  if (nombre.includes("descarg")) {
+    return "estado-orden-descarga";
+  }
   if (nombre.includes("enviad")) {
     return "estado-orden-enviado";
   }
