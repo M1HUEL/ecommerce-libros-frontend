@@ -1,4 +1,4 @@
-import AuthService from "./AuthService.js";
+import AuthService from "./AuthService.js?v=2";
 
 /**
  * ============================================================

@@ -37,6 +37,9 @@ class AuthService {
   /** Evita registrar varias veces los escuchas de sesión. */
   static vigilanciaInstalada = false;
 
+  /** Temporizador que revisa la sesión mientras la página sigue abierta. */
+  static temporizadorVigilancia = null;
+
   /**
    * Inicia sesión contra la API.
    *
@@ -209,6 +212,11 @@ class AuthService {
   /**
    * Redirige si la sesión desaparece o expira mientras la página
    * sigue abierta. Se instala una sola vez por página.
+   *
+   * Además de los eventos del navegador, revisa la sesión cada
+   * segundo: quitar el token desde las herramientas del navegador
+   * o cerrar sesión en otra pestaña debe sacar al cliente de la
+   * página protegida aunque no haya cambiado de pestaña.
    */
   static vigilarSesion() {
     if (this.vigilanciaInstalada) {
@@ -224,6 +232,7 @@ class AuthService {
     };
 
     window.addEventListener("focus", verificar);
+    window.addEventListener("pageshow", verificar);
     window.addEventListener("storage", (evento) => {
       if (evento.key === "token" || evento.key === "user") {
         verificar();
@@ -234,6 +243,8 @@ class AuthService {
         verificar();
       }
     });
+
+    this.temporizadorVigilancia = setInterval(verificar, 1000);
   }
 
   /**
@@ -373,16 +384,24 @@ class AuthService {
     return datos;
   }
 
-  /** Borra la sesión del localStorage y el carrito del cliente. */
+  /** Borra la sesión, el carrito y el comprobante del cliente. */
   static logout() {
     const teniaSesion = Boolean(localStorage.getItem("token"));
 
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
+    // El comprobante local pertenece a la cuenta que acaba de salir.
+    localStorage.removeItem("ordenesLocales");
+
     // El carrito local no debe pasar de una cuenta a otra.
     if (teniaSesion) {
       CarritoService.limpiarSesion();
+    }
+
+    if (this.temporizadorVigilancia !== null) {
+      clearInterval(this.temporizadorVigilancia);
+      this.temporizadorVigilancia = null;
     }
   }
 

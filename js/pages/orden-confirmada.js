@@ -1,3 +1,4 @@
+import AuthService from "../services/AuthService.js?v=2";
 import {
   asignarTexto,
   claseEstado,
@@ -15,15 +16,20 @@ import {
  *  orden-confirmada.js — Comprobante de la última orden confirmada
  * ============================================================
  *
- * El checkout guarda aquí la respuesta real de la API (número,
- * fecha, estado y total). Si no existe, deja un mensaje claro
- * en lugar de datos inventados.
+ * Requiere una sesión vigente, igual que el historial y el detalle
+ * de la orden. El checkout guarda aquí la respuesta real de la API
+ * (número, fecha, estado y total). Si no existe, deja un mensaje
+ * claro en lugar de datos inventados.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
   const contenedor = document.getElementById("detalle-orden");
 
   if (!contenedor) {
+    return;
+  }
+
+  if (!AuthService.exigirSesion()) {
     return;
   }
 
