@@ -14,6 +14,9 @@ const MENSAJE_GENERAL = "Ocurrió un error inesperado.";
 /** Errores esperados de la API: su mensaje es seguro y útil para el cliente. */
 const ESTADOS_CON_MENSAJE = new Set([400, 401, 403, 404, 409]);
 
+/** Página a la que se envía al cliente cuando no hay sesión. */
+const RUTA_LOGIN = "iniciar-sesion.html";
+
 /**
  * ============================================================
  *  AuthService — Inicio de sesión, registro, sesión y peticiones
@@ -31,6 +34,9 @@ const ESTADOS_CON_MENSAJE = new Set([400, 401, 403, 404, 409]);
  * omiten login y registro para no mezclar sesiones anteriores.
  */
 class AuthService {
+  /** Evita registrar varias veces los escuchas de sesión. */
+  static vigilanciaInstalada = false;
+
   /**
    * Inicia sesión contra la API.
    *
@@ -169,6 +175,68 @@ class AuthService {
   }
 
   /**
+   * Comprueba que exista una sesión vigente. Si no, envía al
+   * formulario de inicio de sesión y conserva la página actual
+   * para volver después de autenticarse.
+   *
+   * @returns {boolean} true si la sesión es válida.
+   */
+  static exigirSesion() {
+    this.vigilarSesion();
+
+    if (this.isAuthenticated()) {
+      return true;
+    }
+
+    this.redirigirAlLogin();
+    return false;
+  }
+
+  /** Envía al inicio de sesión conservando la página actual. */
+  static redirigirAlLogin() {
+    if (window.location.pathname.endsWith(RUTA_LOGIN)) {
+      return;
+    }
+
+    const destino =
+      window.location.pathname.split("/").pop() + window.location.search;
+
+    window.location.replace(
+      `${RUTA_LOGIN}?redirect=${encodeURIComponent(destino)}`
+    );
+  }
+
+  /**
+   * Redirige si la sesión desaparece o expira mientras la página
+   * sigue abierta. Se instala una sola vez por página.
+   */
+  static vigilarSesion() {
+    if (this.vigilanciaInstalada) {
+      return;
+    }
+
+    this.vigilanciaInstalada = true;
+
+    const verificar = () => {
+      if (!this.isAuthenticated()) {
+        this.redirigirAlLogin();
+      }
+    };
+
+    window.addEventListener("focus", verificar);
+    window.addEventListener("storage", (evento) => {
+      if (evento.key === "token" || evento.key === "user") {
+        verificar();
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        verificar();
+      }
+    });
+  }
+
+  /**
    * Agrega el Bearer a las opciones cuando hay una sesión vigente.
    * Login y registro quedan fuera para no enviar un token anterior.
    */
@@ -286,6 +354,7 @@ class AuthService {
 
       if (respuesta.status === 401) {
         this.logout();
+        this.redirigirAlLogin();
       }
 
       if (ESTADOS_CON_MENSAJE.has(respuesta.status) && mensajeApi) {

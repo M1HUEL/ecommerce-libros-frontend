@@ -29,6 +29,10 @@ let editandoDireccionId = null;
  */
 
 document.addEventListener("DOMContentLoaded", () => {
+  if (!AuthService.exigirSesion()) {
+    return;
+  }
+
   renderizar();
   cargarDirecciones();
 

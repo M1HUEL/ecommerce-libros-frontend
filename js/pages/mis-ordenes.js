@@ -23,8 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     .getElementById("reintentar-ordenes")
     ?.addEventListener("click", () => window.location.reload());
 
-  if (!AuthService.isAuthenticated()) {
-    mostrarVacio("Inicia sesión para consultar tus órdenes.", true);
+  if (!AuthService.exigirSesion()) {
     return;
   }
 

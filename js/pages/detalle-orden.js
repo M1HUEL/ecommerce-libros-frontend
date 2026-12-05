@@ -27,15 +27,14 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
+  if (!AuthService.exigirSesion()) {
+    return;
+  }
+
   const ordenId = new URLSearchParams(window.location.search).get("ordenId");
 
   if (!ordenId) {
     mostrarMensaje("No se indicó una orden para consultar.");
-    return;
-  }
-
-  if (!AuthService.isAuthenticated()) {
-    mostrarMensaje("Inicia sesión para consultar tus órdenes.");
     return;
   }
 

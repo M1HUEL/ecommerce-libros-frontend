@@ -18,10 +18,7 @@ import {
  * el JWT y nunca recibe un identificador de usuario desde la página.
  */
 document.addEventListener("DOMContentLoaded", async () => {
-  const RUTA_LOGIN = "iniciar-sesion.html?redirect=mi-perfil.html";
-
-  if (!AuthService.isAuthenticated()) {
-    window.location.href = RUTA_LOGIN;
+  if (!AuthService.exigirSesion()) {
     return;
   }
 
@@ -80,7 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       return false;
     }
 
-    window.location.href = RUTA_LOGIN;
+    AuthService.redirigirAlLogin();
     return true;
   }
 
