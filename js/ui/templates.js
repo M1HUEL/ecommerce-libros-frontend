@@ -402,7 +402,11 @@ export function plantillaEstadoOrden(estado) {
  * Artículo comprado dentro del detalle de una orden.
  *
  * @param {object} detalle Artículo devuelto por la API.
- * @param {{alDescargar?: Function}} opciones Acción del enlace de descarga.
+ * @param {{
+ *   alDescargar?: Function,
+ *   descargaHabilitada?: boolean,
+ *   motivoSinDescarga?: string
+ * }} opciones Acción del enlace de descarga.
  * @returns {HTMLDivElement}
  */
 export function plantillaArticuloOrden(detalle, opciones = {}) {
@@ -423,19 +427,30 @@ export function plantillaArticuloOrden(detalle, opciones = {}) {
   );
 
   if (String(detalle.formato ?? "").toUpperCase() === "DIGITAL") {
-    const enlace = crearElemento(
-      "a",
-      "boton boton-primario",
-      "Descargar PDF de demostración"
-    );
+    if (opciones.descargaHabilitada === false) {
+      articulo.append(
+        crearElemento(
+          "span",
+          "nota descarga-no-disponible",
+          opciones.motivoSinDescarga ??
+            "La descarga no está disponible para esta orden."
+        )
+      );
+    } else {
+      const enlace = crearElemento(
+        "a",
+        "boton boton-primario",
+        "Descargar PDF de demostración"
+      );
 
-    enlace.href = "#";
-    enlace.addEventListener("click", (evento) => {
-      evento.preventDefault();
-      opciones.alDescargar?.(enlace, detalle.formatoLibroId);
-    });
+      enlace.href = "#";
+      enlace.addEventListener("click", (evento) => {
+        evento.preventDefault();
+        opciones.alDescargar?.(enlace, detalle.formatoLibroId);
+      });
 
-    articulo.append(enlace);
+      articulo.append(enlace);
+    }
   }
 
   fila.append(

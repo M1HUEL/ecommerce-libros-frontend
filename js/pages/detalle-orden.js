@@ -9,7 +9,7 @@ import {
 import {
   plantillaArticuloOrden,
   plantillaTotalOrden,
-} from "../ui/templates.js";
+} from "../ui/templates.js?v=2";
 
 /**
  * ============================================================
@@ -65,8 +65,16 @@ function renderizar(orden, ordenId) {
   const destino = document.getElementById("detalle-orden");
   const detalles = Array.isArray(orden?.detalles) ? orden.detalles : [];
 
+  // El servidor autoriza el PDF salvo que la orden esté cancelada.
+  const descargaHabilitada = orden?.estado !== "CANCELADO";
+
   const filas = detalles.map((detalle) =>
-    plantillaArticuloOrden(detalle, { alDescargar: descargarPdf })
+    plantillaArticuloOrden(detalle, {
+      alDescargar: descargarPdf,
+      descargaHabilitada,
+      motivoSinDescarga:
+        "La orden está cancelada y ya no permite descargas.",
+    })
   );
 
   filas.push(crearElemento("div", "resumen-divisor"));
