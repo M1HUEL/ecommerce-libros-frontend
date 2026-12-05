@@ -67,22 +67,37 @@ export function nombreFormato(formato) {
 /**
  * Convierte la referencia de portada devuelta por la API en una URL usable.
  *
- * @param {string | null} referencia
- * @param {string} fallback Ruta local cuando la API no devuelve portada.
- * @returns {string}
+ * Distingue entre las imágenes de demostración almacenadas en el frontend,
+ * las URLs externas (como Cloudinary) y los recursos del backend.
+ *
+ * @param {string | null} referencia Referencia recibida desde la API.
+ * @param {string} fallback Imagen alternativa cuando no existe referencia.
+ * @returns {string} URL que utilizará el elemento <img>.
  */
-export function urlImagen(referencia, fallback = "") {
+export function urlImagen(referencia, fallback = ""){
+  // Si el libro no tiene portada, utilizamos la imagen alternativa.
   if (!referencia) {
     return fallback;
   }
 
+  // Las URLs externas, incluyendo Cloudinary, se utilizan sin modificaciones.
   if (/^https?:\/\//i.test(referencia)) {
     return referencia;
   }
 
+  // Las portadas del catálogo de demostración se encuentran en el frontend.
+  // La API conserva la ruta histórica /img/portadas/, por lo que la adaptamos.
+  if (referencia.startsWith("/img/portadas/")) {
+    return referencia.replace(
+        "/img/portadas/",
+        "/assets/portadas/"
+    );
+  }
+
+  // Los demás recursos que comienzan con "/" pertenecen al backend.
   return referencia.startsWith("/")
-    ? `${API_ORIGIN}${referencia}`
-    : referencia;
+      ? `${API_ORIGIN}${referencia}`
+      : referencia;
 }
 
 /** Formatea el precio usando el formato mexicano ya usado en las vistas. */
