@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Orden #1 · Librería Raudskinna</title>
+  <title>Detalle de orden · Librería Raudskinna</title>
   <link rel="stylesheet" href="../css/styles.css" />
 </head>
 
@@ -39,37 +39,24 @@
       <span aria-hidden="true">/</span>
       <a href="mis-ordenes.html">Mis órdenes</a>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">Orden #1</span>
+      <span aria-current="page">Detalle de orden</span>
     </nav>
 
     <section class="panel confirmacion" aria-labelledby="titulo-detalle-orden">
       <h1 id="titulo-detalle-orden">Detalle de tu orden</h1>
 
       <div class="detalle-orden-cabecera">
-        <p class="orden-numero" id="numero-orden">Orden #1</p>
-        <p class="nota" id="fecha-orden"><time datetime="2026-11-26T22:00">26/11/2026 22:00</time></p>
-        <span class="estado-orden estado-orden-pendiente" id="estado-orden">Pendiente</span>
+        <p class="orden-numero" id="numero-orden">—</p>
+        <p class="nota" id="fecha-orden"></p>
+        <span class="estado-orden" id="estado-orden">—</span>
       </div>
 
       <h2>Resumen de la compra</h2>
 
       <div class="confirmacion-detalle resumen-orden" id="detalle-orden">
-        <div class="resumen-fila">
-          <article class="checkout-articulo">
-            <h3 class="nombre-articulo">Dune</h3>
-            <p><span class="cantidad-articulo">× 2</span> · <span>Pasta dura</span></p>
-            <small>Precio unitario: $350.00 MXN</small>
-            <a href="#" class="boton boton-primario" hidden>Descargar PDF de demostración</a>
-          </article>
-          <span class="importe-linea">$700.00 MXN</span>
-        </div>
-
-        <div class="resumen-divisor"></div>
-
-        <div class="resumen-fila resumen-total">
-          <span>Total de la orden</span>
-          <span>$700.00 MXN</span>
-        </div>
+        <p class="nota" role="status">
+          Cargando detalle de la orden…
+        </p>
       </div>
 
       <div class="acciones">
