@@ -1,4 +1,4 @@
-import AuthService from "../services/AuthService.js?v=2";
+import AuthService from "../services/AuthService.js?v=3";
 import {
   validarNombre,
   validarTelefono,

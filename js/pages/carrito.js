@@ -1,7 +1,7 @@
 import CarritoService, {
   EVENTO_CARRITO_ACTUALIZADO,
-} from "../services/CarritoService.js";
-import { formatearPrecio } from "../services/CatalogoService.js";
+} from "../services/CarritoService.js?v=2";
+import { formatearPrecio } from "../services/CatalogoService.js?v=2";
 import { plantillaItemCarrito } from "../ui/templates.js";
 
 /**

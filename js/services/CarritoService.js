@@ -20,6 +20,8 @@
  * pueda refrescar el contador sin recargar la página.
  */
 
+import AlmacenamientoService from "./AlmacenamientoService.js?v=2";
+
 /** Clave única usada en localStorage. */
 const CLAVE_CARRITO = "carrito";
 
@@ -111,7 +113,7 @@ class CarritoService {
   /** @returns {Array<Object>} Copia de los artículos guardados. */
   static obtener() {
     try {
-      const datos = JSON.parse(localStorage.getItem(CLAVE_CARRITO));
+      const datos = AlmacenamientoService.obtenerJSON(CLAVE_CARRITO);
 
       if (!Array.isArray(datos)) {
         return [];
@@ -132,7 +134,7 @@ class CarritoService {
    */
   static guardar(items) {
     try {
-      localStorage.setItem(CLAVE_CARRITO, JSON.stringify(items));
+      AlmacenamientoService.guardarJSON(CLAVE_CARRITO, items);
     } catch (error) {
       console.error("No se pudo guardar el carrito:", error);
     }
@@ -288,7 +290,7 @@ class CarritoService {
     let duenoAnterior = null;
 
     try {
-      duenoAnterior = localStorage.getItem(CLAVE_DUENO);
+      duenoAnterior = AlmacenamientoService.obtener(CLAVE_DUENO);
     } catch (error) {
       console.error("No se pudo leer el dueño del carrito:", error);
     }
@@ -298,7 +300,7 @@ class CarritoService {
     }
 
     try {
-      localStorage.setItem(CLAVE_DUENO, dueno);
+      AlmacenamientoService.guardar(CLAVE_DUENO, dueno);
     } catch (error) {
       console.error("No se pudo guardar el dueño del carrito:", error);
     }
@@ -309,7 +311,7 @@ class CarritoService {
     this.vaciar();
 
     try {
-      localStorage.removeItem(CLAVE_DUENO);
+      AlmacenamientoService.eliminar(CLAVE_DUENO);
     } catch (error) {
       console.error("No se pudo olvidar el dueño del carrito:", error);
     }

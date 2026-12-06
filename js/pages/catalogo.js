@@ -1,4 +1,4 @@
-import { consultarCatalogo } from "../services/CatalogoService.js";
+import { consultarCatalogo } from "../services/CatalogoService.js?v=2";
 import { renderizarLibros } from "../ui/tarjetas.js";
 
 /**

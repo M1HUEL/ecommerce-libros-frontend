@@ -10,7 +10,7 @@
  * usar en un <img> del frontend.
  */
 
-import AuthService from "./AuthService.js?v=2";
+import AuthService from "./AuthService.js?v=3";
 
 const API_ORIGIN = "http://localhost:8080";
 

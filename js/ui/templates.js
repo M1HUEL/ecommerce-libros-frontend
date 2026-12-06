@@ -16,7 +16,7 @@ import {
   formatearPrecio,
   nombreFormato,
   urlImagen,
-} from "../services/CatalogoService.js";
+} from "../services/CatalogoService.js?v=2";
 import {
   claseEstado,
   crearElemento,

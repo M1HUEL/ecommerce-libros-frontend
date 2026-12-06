@@ -1,7 +1,7 @@
-import AuthService from "./services/AuthService.js?v=2";
+import AuthService from "./services/AuthService.js?v=3";
 import CarritoService, {
   EVENTO_CARRITO_ACTUALIZADO,
-} from "./services/CarritoService.js";
+} from "./services/CarritoService.js?v=2";
 
 /**
  * ============================================================

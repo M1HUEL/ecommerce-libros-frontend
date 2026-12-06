@@ -1,9 +1,9 @@
-import CarritoService from "../services/CarritoService.js";
+import CarritoService from "../services/CarritoService.js?v=2";
 import {
   consultarLibro,
   nombreFormato,
   urlImagen,
-} from "../services/CatalogoService.js";
+} from "../services/CatalogoService.js?v=2";
 import { asignarTexto, crearElemento } from "../utilidades.js";
 import { plantillaFormatoLibro } from "../ui/templates.js";
 

@@ -1,4 +1,5 @@
-import AuthService from "../services/AuthService.js?v=2";
+import AuthService from "../services/AuthService.js?v=3";
+import AlmacenamientoService from "../services/AlmacenamientoService.js?v=2";
 import {
   asignarTexto,
   claseEstado,
@@ -65,8 +66,9 @@ document.addEventListener("DOMContentLoaded", () => {
 /** Devuelve la orden más reciente guardada por el checkout. */
 function leerUltimaOrden() {
   try {
-    const historial = JSON.parse(
-      localStorage.getItem("ordenesLocales") || "[]"
+    const historial = AlmacenamientoService.obtenerJSON(
+      "ordenesLocales",
+      []
     );
     return Array.isArray(historial) ? historial[0] : null;
   } catch (error) {

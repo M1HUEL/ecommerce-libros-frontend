@@ -1,4 +1,5 @@
-import CarritoService from "./CarritoService.js";
+import AlmacenamientoService from "./AlmacenamientoService.js?v=2";
+import CarritoService from "./CarritoService.js?v=2";
 
 /**
  * URL base de la API de Librería Raudskinna (Spring Boot con JWT).
@@ -71,8 +72,8 @@ class AuthService {
       expiresAt: Date.now() + Number(datos.expiresIn || 0) * 1000,
     };
 
-    localStorage.setItem("token", datos.accessToken);
-    localStorage.setItem("user", JSON.stringify(usuario));
+    AlmacenamientoService.guardar("token", datos.accessToken);
+    AlmacenamientoService.guardarJSON("user", usuario);
 
     // Si el carrito pertenece a otra cuenta, se vacía al iniciar sesión.
     CarritoService.asociarA(correo);
@@ -386,13 +387,13 @@ class AuthService {
 
   /** Borra la sesión, el carrito y el comprobante del cliente. */
   static logout() {
-    const teniaSesion = Boolean(localStorage.getItem("token"));
+    const teniaSesion = Boolean(AlmacenamientoService.obtener("token"));
 
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    AlmacenamientoService.eliminar("token");
+    AlmacenamientoService.eliminar("user");
 
     // El comprobante local pertenece a la cuenta que acaba de salir.
-    localStorage.removeItem("ordenesLocales");
+    AlmacenamientoService.eliminar("ordenesLocales");
 
     // El carrito local no debe pasar de una cuenta a otra.
     if (teniaSesion) {
@@ -426,17 +427,12 @@ class AuthService {
 
   /** @returns {string|null} El token guardado. */
   static getToken() {
-    return localStorage.getItem("token");
+    return AlmacenamientoService.obtener("token");
   }
 
   /** @returns {Object|null} Datos mínimos de la sesión. */
   static getUser() {
-    try {
-      const usuario = localStorage.getItem("user");
-      return usuario ? JSON.parse(usuario) : null;
-    } catch {
-      return null;
-    }
+    return AlmacenamientoService.obtenerJSON("user");
   }
 }
 

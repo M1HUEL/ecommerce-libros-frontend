@@ -1,12 +1,13 @@
-import AuthService from "../services/AuthService.js?v=2";
+import AuthService from "../services/AuthService.js?v=3";
+import AlmacenamientoService from "../services/AlmacenamientoService.js?v=2";
 import CarritoService, {
   EVENTO_CARRITO_ACTUALIZADO,
-} from "../services/CarritoService.js";
+} from "../services/CarritoService.js?v=2";
 import {
   confirmarOrden as confirmarOrdenApi,
   sincronizarCarrito,
-} from "../services/CheckoutService.js";
-import { formatearPrecio } from "../services/CatalogoService.js";
+} from "../services/CheckoutService.js?v=2";
+import { formatearPrecio } from "../services/CatalogoService.js?v=2";
 import { crearCargando } from "../ui/cargando.js";
 import { asignarTexto, crearOpcion } from "../utilidades.js";
 import { plantillaArticuloCheckout } from "../ui/templates.js";
@@ -14,7 +15,7 @@ import {
   listarDirecciones,
   guardarDireccion as guardarDireccionApi,
   eliminarDireccion as eliminarDireccionApi,
-} from "../services/DireccionesService.js";
+} from "../services/DireccionesService.js?v=2";
 
 let direccionesGuardadas = [];
 let editandoDireccionId = null;
@@ -123,11 +124,12 @@ function guardarComprobante(respuesta, items) {
   };
 
   try {
-    const historial = JSON.parse(
-      localStorage.getItem("ordenesLocales") || "[]"
+    const historial = AlmacenamientoService.obtenerJSON(
+      "ordenesLocales",
+      []
     );
     historial.unshift(orden);
-    localStorage.setItem("ordenesLocales", JSON.stringify(historial));
+    AlmacenamientoService.guardarJSON("ordenesLocales", historial);
   } catch (error) {
     console.error("No se pudo guardar el comprobante local:", error);
   }
