@@ -1,10 +1,10 @@
 # Librería Raudskinna — Storefront
 
-Interfaz pública de la librería: catálogo, búsqueda, detalle de libros, carrito, autenticación, compra e historial de órdenes. Es un proyecto **estático** que consume la API REST del repositorio `ProyectoAplicacionesWeb`; no contiene Thymeleaf ni lógica de negocio en el servidor.
+Interfaz pública de la librería: catálogo, búsqueda, detalle de libros, carrito, autenticación, compra e historial de órdenes. Es un proyecto **estático** que consume la API REST del repositorio `ecommerce-libros-backend`; no contiene Thymeleaf ni lógica de negocio en el servidor.
 
 ## Requisitos previos para la instalación
 
-- **Backend en ejecución**: repositorio `ProyectoAplicacionesWeb` con Java 21, MySQL y las variables de entorno indicadas en su propio `README.md`.
+- **Backend en ejecución**: repositorio `ecommerce-libros-backend` con Java 21, MySQL y las variables de entorno indicadas en su propio `README.md`.
 - **Servidor estático** para este repositorio. Se recomienda la extensión **Live Server** de VS Code.
 - **Navegador actual** con soporte para módulos ES, `fetch`, `localStorage` y `<dialog>` (Chrome, Edge, Firefox o Safari recientes).
 - No se necesita Node.js ni `npm install`.
@@ -14,7 +14,8 @@ Interfaz pública de la librería: catálogo, búsqueda, detalle de libros, carr
 1. Clonar ambos repositorios en carpetas separadas, por ejemplo:
 
    ```text
-   ProyectoAplicacionesWeb/        backend (API REST + panel administrativo)
+   ecommerce-libros-backend/       API REST (puerto 8080)
+   ProyectoAplicacionesWeb/        panel administrativo (puerto 8081)
    ecommerce-libros-frontend/      storefront (este repositorio)
    ```
 
@@ -83,7 +84,8 @@ Desde la raíz de este repositorio, con Live Server:
 ├── css/
 │   └── styles.css                 estilos globales, componentes y media queries
 ├── js/
-│   ├── header.js                  menú y sesión del encabezado
+│   ├── header.js                  menú, contador del carrito y sesión del encabezado
+│   ├── utilidades.js              funciones auxiliares del DOM y formato de fechas/estados
 │   ├── validacion.js              validaciones de formularios
 │   ├── ver-contrasena.js          mostrar/ocultar contraseña
 │   ├── pages/                     lógica de cada vista HTML
@@ -96,8 +98,10 @@ Desde la raíz de este repositorio, con Live Server:
 │   │   ├── checkout.js
 │   │   ├── orden-confirmada.js
 │   │   ├── mis-ordenes.js
-│   │   └── detalle-orden.js
+│   │   ├── detalle-orden.js
+│   │   └── mi-perfil.js
 │   ├── services/                  acceso a la API y estado local
+│   │   ├── AlmacenamientoService.js
 │   │   ├── AuthService.js
 │   │   ├── CatalogoService.js
 │   │   ├── CarritoService.js
@@ -105,7 +109,8 @@ Desde la raíz de este repositorio, con Live Server:
 │   │   └── DireccionesService.js
 │   └── ui/                        componentes reutilizables
 │       ├── cargando.js
-│       └── tarjetas.js
+│       ├── tarjetas.js
+│       └── templates.js
 └── pages/
     ├── catalogo.html
     ├── detalle-libro.html
@@ -115,5 +120,6 @@ Desde la raíz de este repositorio, con Live Server:
     ├── checkout.html
     ├── orden-confirmada.html
     ├── mis-ordenes.html
-    └── detalle-orden-cliente.html
+    ├── detalle-orden-cliente.html
+    └── mi-perfil.html
 ```
